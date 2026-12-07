@@ -70,6 +70,21 @@ class DemoModeTests(unittest.TestCase):
         self.assertEqual(players["Amon-Ra St. Brown"]["lineupGroup"], "Injured reserve")
         self.assertIsNone(players["Amon-Ra St. Brown"]["points"])
 
+    def test_waiver_wire_ranks_recent_scores_and_preserves_missing_scores(self):
+        response = self.client.get("/api/teams/1/waivers")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["weeks"], [1, 2, 3])
+        self.assertEqual(data["players"][0]["name"], "Miles Wells")
+        self.assertEqual(data["players"][-1]["name"], "Kai Turner")
+        self.assertIsNone(data["players"][-1]["average"])
+        players = {player["name"]: player for player in data["players"]}
+        self.assertEqual(players["Cory Hayes"]["average"], 4.1)
+        self.assertEqual(players["Cory Hayes"]["weeksScored"], 2)
+        self.assertEqual(players["Nico Bennett"]["status"], "On waivers")
+        self.assertEqual(data["roster"][0]["name"], "Josh Allen")
+
     def test_unknown_demo_team_returns_404(self):
         response = self.client.get("/api/teams/999/roster")
         self.assertEqual(response.status_code, 404)

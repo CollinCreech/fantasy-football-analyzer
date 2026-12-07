@@ -69,6 +69,30 @@ DEMO_LEAGUE = {
 }
 
 
+def sample_history(player, weekly_points):
+    player["stats"].extend(
+        {
+            "seasonId": SEASON,
+            "scoringPeriodId": week,
+            "statSourceId": 0,
+            "statSplitTypeId": 1,
+            "appliedTotal": points,
+        }
+        for week, points in enumerate(weekly_points, start=1)
+        if points is not None
+    )
+
+
+DEMO_WAIVERS = (
+    (901001, "Ellis Grant", 2, "FREEAGENT", (8.5, 12, 19.2)),
+    (901002, "Nico Bennett", 3, "WAIVERS", (5, 15.6, 18.8)),
+    (901003, "Cory Hayes", 3, "FREEAGENT", (0, None, 8.2)),
+    (901004, "Owen Hart", 4, "WAIVERS", (7, 10.4, 4.8)),
+    (901005, "Miles Wells", 1, "FREEAGENT", (18.6, 15.3, 21.7)),
+    (901006, "Kai Turner", 2, "WAIVERS", (None, None, None)),
+)
+
+
 def get_demo_league():
     league = deepcopy(DEMO_LEAGUE)
     sides = []
@@ -84,6 +108,18 @@ def get_demo_league():
             "totalPoints": round(total, 2),
             "rosterForCurrentScoringPeriod": team["roster"],
         })
+
+    for team in league["teams"]:
+        for index, entry in enumerate(team["roster"]["entries"]):
+            sample_history(entry["playerPoolEntry"]["player"], (
+                6 + index, 7 + index, 9 + index,
+            ))
+
+    league["players"] = []
+    for player_id, name, position, status, points in DEMO_WAIVERS:
+        player = make_player(player_id, name, position, None)["playerPoolEntry"]["player"]
+        sample_history(player, points)
+        league["players"].append({"player": player, "status": status})
 
     league["status"] = {"currentMatchupPeriod": WEEK}
     league["schedule"] = [{

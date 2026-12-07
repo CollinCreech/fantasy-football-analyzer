@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 
@@ -66,7 +67,7 @@ async def require_login(request: Request, call_next):
     return response
 
 
-def fetch_league(view, *additional_views):
+def fetch_league(view, *additional_views, fantasy_filter=None):
     if is_demo_mode():
         return get_demo_league()
     cookies = {
@@ -95,7 +96,10 @@ def fetch_league(view, *additional_views):
     )
 
     try:
-        response = requests.get(url, cookies=cookies, timeout=10)
+        options = {}
+        if fantasy_filter is not None:
+            options["headers"] = {"x-fantasy-filter": json.dumps(fantasy_filter)}
+        response = requests.get(url, cookies=cookies, timeout=10, **options)
         if response.status_code in (401, 403):
             raise HTTPException(
                 status_code=502,
@@ -142,33 +146,26 @@ def get_teams():
     return [team_summary(team) for team in data.get("teams", [])]
 
 
+def actual_scores(player, season_id):
+    return {
+        stat["scoringPeriodId"]: stat.get("appliedTotal")
+        for stat in reversed(player.get("stats", []))
+        if stat.get("seasonId") == season_id
+        and stat.get("statSourceId") == 0
+        and stat.get("statSplitTypeId") == 1
+        and isinstance(stat.get("scoringPeriodId"), int)
+    }
+
+
 def roster_player(entry, season_id, scoring_period_id):
     player = entry["playerPoolEntry"]["player"]
-    actual_stats = next(
-        (
-            stat
-            for stat in player.get("stats", [])
-            if stat.get("seasonId") == season_id
-            and stat.get("scoringPeriodId") == scoring_period_id
-            and stat.get("statSourceId") == 0
-            and stat.get("statSplitTypeId") == 1
-        ),
-        None,
-    )
-
-    points = (
-        actual_stats.get("appliedTotal")
-        if actual_stats is not None
-        else None
-    )
-
     return {
         "id": player["id"],
         "name": player["fullName"],
         "position": POSITION_LABELS.get(
             player.get("defaultPositionId"), "UNKNOWN"),
         "proTeamId": player.get("proTeamId"),
-        "points": points,
+        "points": actual_scores(player, season_id).get(scoring_period_id),
         "scoringPeriodId": scoring_period_id,
     }
 
@@ -254,6 +251,80 @@ def get_matchup(team_id: int):
         })
 
     return {"scoringPeriodId": week, "matchups": matchups}
+
+
+WAIVER_STATUSES = {"FREEAGENT": "Free agent", "WAIVERS": "On waivers"}
+WAIVER_POOL_LIMIT = 200
+
+
+def recent_player(player, season, weeks):
+    scores = actual_scores(player, season)
+    points = [
+        score for week in weeks
+        if isinstance(score := scores.get(week), (int, float))
+    ]
+    return {
+        "id": player["id"],
+        "name": player["fullName"],
+        "position": POSITION_LABELS.get(player.get("defaultPositionId"), "UNKNOWN"),
+        "average": round(sum(points) / len(points), 2) if points else None,
+        "weeksScored": len(points),
+    }
+
+
+@app.get("/api/teams/{team_id}/waivers")
+def get_waivers(team_id: int):
+    data = fetch_league(
+        "mRoster",
+        "kona_player_info",
+        fantasy_filter={"players": {
+            "filterStatus": {"value": list(WAIVER_STATUSES)},
+            "limit": WAIVER_POOL_LIMIT,
+            "sortPercOwned": {"sortPriority": 1, "sortAsc": False},
+        }},
+    )
+    teams = data.get("teams", [])
+    team = next((team for team in teams if team["id"] == team_id), None)
+    if team is None:
+        raise HTTPException(status_code=404, detail="Team not found.")
+
+    pool = data.get("players")
+    if not isinstance(pool, list):
+        raise HTTPException(status_code=502, detail="Unable to load the ESPN player pool.")
+
+    season = data["seasonId"]
+    week = data["scoringPeriodId"]
+    weeks = list(range(max(1, week - 3), week))
+    rostered_ids = {
+        entry["playerPoolEntry"]["player"]["id"]
+        for league_team in teams
+        for entry in (league_team.get("roster") or {}).get("entries", [])
+    }
+    available = [
+        {
+            **recent_player(entry["player"], season, weeks),
+            "status": WAIVER_STATUSES[entry["status"]],
+        }
+        for entry in pool
+        if entry.get("status") in WAIVER_STATUSES
+        and entry.get("player")
+        and entry["player"]["id"] not in rostered_ids
+    ]
+    available.sort(key=lambda player: (
+        player["average"] is None,
+        -(player["average"] or 0),
+        player["name"].casefold(),
+    ))
+    return {
+        "weeks": weeks,
+        "players": available,
+        "roster": [
+            recent_player(entry["playerPoolEntry"]["player"], season, weeks)
+            for entry in (team.get("roster") or {}).get("entries", [])
+        ],
+        "poolLimit": WAIVER_POOL_LIMIT,
+        "poolLimitReached": len(pool) >= WAIVER_POOL_LIMIT,
+    }
 
 
 @app.get("/api/players/{player_id}/game-log")

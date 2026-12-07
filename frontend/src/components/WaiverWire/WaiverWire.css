@@ -1,0 +1,53 @@
+.waiver-wire {
+  width: 100%;
+  max-width: 960px;
+}
+
+.waiver-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.waiver-filters label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.waiver-filters select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.waiver-table {
+  overflow-x: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+}
+
+.waiver-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.waiver-table th,
+.waiver-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.waiver-table thead {
+  background: #eff6ff;
+}
+
+.waiver-table tbody th {
+  font-weight: 600;
+}

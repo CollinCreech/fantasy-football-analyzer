@@ -1,5 +1,6 @@
 import "./App.css";
 import MatchupView from "./components/MatchupView/MatchupView";
+import WaiverWire from "./components/WaiverWire/WaiverWire";
 import PlayerCard from "./components/PlayerCard/PlayerCard";
 import { useEffect, useState } from "react";
 
@@ -171,11 +172,22 @@ function App() {
           >
             Weekly matchup
           </button>
+          <button
+            type="button"
+            aria-pressed={view === "waivers"}
+            onClick={() => setView("waivers")}
+          >
+            Waiver wire
+          </button>
         </div>
       )}
-      {view === "matchup" && selectedTeamId ? (
+      {view === "matchup" && selectedTeamId && (
         <MatchupView key={selectedTeamId} teamId={selectedTeamId} />
-      ) : (
+      )}
+      {view === "waivers" && selectedTeamId && (
+        <WaiverWire key={selectedTeamId} teamId={selectedTeamId} />
+      )}
+      {view === "roster" && (
         <>
           <div className="player-search">
             <label htmlFor="player-search">Search players</label>

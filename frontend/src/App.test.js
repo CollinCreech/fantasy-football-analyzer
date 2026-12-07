@@ -243,3 +243,36 @@ test("opens the matchup for the selected team and updates when the team changes"
   await screen.findByRole("heading", { name: "Week 4 matchup" });
   expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent("Team Two");
 });
+
+test("filters waiver picks and compares them with a roster player", async () => {
+  const rosterFetch = global.fetch;
+  global.fetch = jest.fn(async (url, options) => {
+    if (url !== "/api/teams/1/waivers") return rosterFetch(url, options);
+    return {
+      ok: true,
+      json: async () => ({
+        weeks: [1, 2, 3],
+        players: [
+          { id: 5, name: "Top Pick", position: "RB", status: "Free agent", average: 12, weeksScored: 3 },
+          { id: 6, name: "Receiver", position: "WR", status: "On waivers", average: null, weeksScored: 0 },
+        ],
+        roster: [{ id: 102, name: "Chase Brown", position: "RB", average: 8, weeksScored: 3 }],
+      }),
+    };
+  });
+
+  render(<App />);
+  await selectTeam();
+  await userEvent.click(screen.getByRole("button", { name: /waiver wire/i }));
+  await screen.findByRole("table", { name: "Waiver wire rankings" });
+
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Position" }), "RB");
+  expect(screen.getByRole("rowheader", { name: "Top Pick" })).toBeInTheDocument();
+  expect(screen.queryByRole("rowheader", { name: "Receiver" })).not.toBeInTheDocument();
+
+  await userEvent.selectOptions(
+    screen.getByRole("combobox", { name: "Compare with a roster player" }),
+    "102",
+  );
+  expect(screen.getByRole("cell", { name: "+4.00" })).toBeInTheDocument();
+});

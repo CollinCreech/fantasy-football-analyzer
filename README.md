@@ -7,6 +7,7 @@ A React and FastAPI dashboard for viewing private ESPN fantasy football league r
 - Select a league team and view its roster.
 - Search players and filter by position.
 - Compare both teams’ lineups, scores, and score margin in the current weekly matchup.
+- Rank free agents and waiver players by recent fantasy points, filter by position, and compare them with your roster.
 - Display current-week actual fantasy points, including unavailable scores.
 - Open a player card for up to five recent games from [nflverse](https://nflverse.com/),
   with position-specific NFL stats for quarterbacks, running backs, receivers, tight ends, and kickers.

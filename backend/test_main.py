@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from main import get_roster
+from main import get_roster, get_waivers
 
 
 class RosterScoringTests(unittest.TestCase):
@@ -64,6 +64,42 @@ class RosterScoringTests(unittest.TestCase):
         ])
 
         self.assertIsNone(player["points"])
+
+
+class WaiverScoringTests(unittest.TestCase):
+    def test_excludes_rostered_players_and_unfinished_week_scores(self):
+        def player(player_id, name):
+            return {
+                "id": player_id,
+                "fullName": name,
+                "defaultPositionId": 2,
+                "stats": [
+                    {"seasonId": 2026, "scoringPeriodId": week, "statSourceId": source,
+                     "statSplitTypeId": 1, "appliedTotal": points}
+                    for week, source, points in [(3, 0, -1), (3, 1, 50), (4, 0, 100)]
+                ],
+            }
+
+        rostered = player(1, "Rostered Player")
+        league = {
+            "seasonId": 2026,
+            "scoringPeriodId": 4,
+            "teams": [
+                {"id": 1, "roster": {"entries": []}},
+                {"id": 2, "roster": {"entries": [{"playerPoolEntry": {"player": rostered}}]}},
+            ],
+            "players": [
+                {"status": "FREEAGENT", "player": rostered},
+                {"status": "WAIVERS", "player": player(2, "Available Player")},
+                {"status": "ONTEAM", "player": player(3, "Unavailable Player")},
+            ],
+        }
+        with patch("main.fetch_league", return_value=league):
+            result = get_waivers(1)
+
+        self.assertEqual([player["id"] for player in result["players"]], [2])
+        self.assertEqual(result["players"][0]["average"], -1)
+        self.assertEqual(result["players"][0]["weeksScored"], 1)
 
 
 if __name__ == "__main__":
