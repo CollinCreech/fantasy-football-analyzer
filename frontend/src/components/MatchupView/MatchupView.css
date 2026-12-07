@@ -1,0 +1,72 @@
+.matchup-view {
+  width: 100%;
+  max-width: 960px;
+}
+
+.matchup-view > h2,
+.matchup-view > p,
+.matchup-game > p {
+  text-align: center;
+}
+
+.matchup-game {
+  margin-bottom: 24px;
+}
+
+.matchup-lineups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.matchup-lineup {
+  padding: 16px;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.matchup-lineup h3 {
+  margin: 0;
+}
+
+.matchup-total {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.matchup-lineup table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.matchup-lineup caption {
+  padding-bottom: 6px;
+  text-align: left;
+  font-weight: 700;
+}
+
+.matchup-lineup th,
+.matchup-lineup td {
+  padding: 6px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.matchup-lineup tbody th {
+  font-weight: 400;
+}
+
+.matchup-lineup tr > :last-child {
+  text-align: right;
+}
+
+@media (max-width: 620px) {
+  .matchup-lineups {
+    grid-template-columns: 1fr;
+  }
+}

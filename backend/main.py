@@ -64,7 +64,7 @@ async def require_login(request: Request, call_next):
     return response
 
 
-def fetch_league(view):
+def fetch_league(view, *additional_views):
     if is_demo_mode():
         return get_demo_league()
     cookies = {
@@ -86,9 +86,10 @@ def fetch_league(view):
             detail="Set ESPN_LEAGUE_ID and ESPN_SEASON to numeric values.",
         )
 
+    views = "&".join(f"view={name}" for name in (view, *additional_views))
     url = (
         "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/"
-        f"seasons/{season}/segments/0/leagues/{league_id}?view={view}"
+        f"seasons/{season}/segments/0/leagues/{league_id}?{views}"
     )
 
     try:
@@ -124,20 +125,50 @@ def get_team():
     return fetch_league("mRoster")
 
 
+def team_summary(team):
+    return {
+        "id": team["id"],
+        "name": team.get("name")
+        or " ".join(filter(None, [team.get("location"), team.get("nickname")]))
+        or f"Team {team['id']}",
+    }
+
+
 @app.get("/api/teams")
 def get_teams():
     data = fetch_league("mTeam")
-    return [
-        {
-            "id": team["id"],
-            "name": team.get("name")
-            or " ".join(
-                filter(None, [team.get("location"), team.get("nickname")])
-            )
-            or f"Team {team['id']}",
-        }
-        for team in data.get("teams", [])
-    ]
+    return [team_summary(team) for team in data.get("teams", [])]
+
+
+def roster_player(entry, season_id, scoring_period_id):
+    player = entry["playerPoolEntry"]["player"]
+    actual_stats = next(
+        (
+            stat
+            for stat in player.get("stats", [])
+            if stat.get("seasonId") == season_id
+            and stat.get("scoringPeriodId") == scoring_period_id
+            and stat.get("statSourceId") == 0
+            and stat.get("statSplitTypeId") == 1
+        ),
+        None,
+    )
+
+    points = (
+        actual_stats.get("appliedTotal")
+        if actual_stats is not None
+        else None
+    )
+
+    return {
+        "id": player["id"],
+        "name": player["fullName"],
+        "position": POSITION_LABELS.get(
+            player.get("defaultPositionId"), "UNKNOWN"),
+        "proTeamId": player.get("proTeamId"),
+        "points": points,
+        "scoringPeriodId": scoring_period_id,
+    }
 
 
 @app.get("/api/teams/{team_id}/roster")
@@ -155,37 +186,10 @@ def get_roster(team_id: int):
     season_id = data["seasonId"]
     scoring_period_id = data["scoringPeriodId"]
 
-    roster = []
-
-    for entry in selected_team.get("roster", {}).get("entries", []):
-        player = entry["playerPoolEntry"]["player"]
-        actual_stats = next(
-        (
-            stat
-            for stat in player.get("stats", [])
-            if stat.get("seasonId") == season_id
-            and stat.get("scoringPeriodId") == scoring_period_id
-            and stat.get("statSourceId") == 0
-            and stat.get("statSplitTypeId") == 1
-        ),
-        None,
-        )
-
-        points = (
-            actual_stats.get("appliedTotal")
-            if actual_stats is not None
-            else None
-        )
-
-        roster.append({
-            "id": player["id"],
-            "name": player["fullName"],
-            "position": POSITION_LABELS.get(
-                player.get("defaultPositionId"), "UNKNOWN"),
-            "proTeamId": player.get("proTeamId"),
-            "points": points,
-            "scoringPeriodId": scoring_period_id,
-        })
+    roster = [
+        roster_player(entry, season_id, scoring_period_id)
+        for entry in selected_team.get("roster", {}).get("entries", [])
+    ]
 
     return {
         "teamId": team_id,
@@ -193,6 +197,62 @@ def get_roster(team_id: int):
         "scoringPeriodId": data.get("scoringPeriodId"),
         "players": roster,
     }
+
+def matchup_side(side, teams, season_id, week):
+    team_id = side["teamId"]
+    players = []
+    lineup = side.get("rosterForCurrentScoringPeriod") or {}
+    for entry in lineup.get("entries") or []:
+        player = roster_player(entry, season_id, week)
+        player["lineupGroup"] = {
+            20: "Bench",
+            21: "Injured reserve",
+            None: "Unassigned",
+        }.get(entry.get("lineupSlotId"), "Starters")
+        players.append(player)
+
+    points = side.get("totalPointsLive")
+    return {
+        **teams.get(team_id, {"id": team_id, "name": f"Team {team_id}"}),
+        "points": side.get("totalPoints") if points is None else points,
+        "players": players,
+    }
+
+
+@app.get("/api/teams/{team_id}/matchup")
+def get_matchup(team_id: int):
+    data = fetch_league(
+        "mTeam", "mMatchupScore", "mScoreboard", "mBoxscore", "mLiveScoring"
+    )
+    teams = {team["id"]: team_summary(team) for team in data.get("teams", [])}
+    if team_id not in teams:
+        raise HTTPException(status_code=404, detail="Team not found.")
+
+    week = data.get("scoringPeriodId")
+    season = data.get("seasonId")
+    period = (data.get("status") or {}).get("currentMatchupPeriod", week)
+    matchups = []
+    for game in data.get("schedule") or []:
+        if game.get("matchupPeriodId") != period:
+            continue
+        home = game.get("home") or {}
+        away = game.get("away") or {}
+        if team_id == home.get("teamId"):
+            selected, opponent = home, away
+        elif team_id == away.get("teamId"):
+            selected, opponent = away, home
+        else:
+            continue
+        if opponent.get("teamId") in (None, -1, 0):
+            continue
+        matchups.append({
+            "id": game["id"],
+            "team": matchup_side(selected, teams, season, week),
+            "opponent": matchup_side(opponent, teams, season, week),
+        })
+
+    return {"scoringPeriodId": week, "matchups": matchups}
+
 
 build_directory = Path(__file__).resolve().parent.parent / "build"
 

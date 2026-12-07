@@ -198,3 +198,48 @@ test("does not show a demo banner in private mode", async () => {
     screen.queryByText(/Demo mode — explore fictional teams/),
   ).not.toBeInTheDocument();
 });
+
+test("opens the matchup for the selected team and updates when the team changes", async () => {
+  const rosterFetch = global.fetch;
+  global.fetch = jest.fn(async (url, options) => {
+    const match = url.match(/^\/api\/teams\/(\d+)\/matchup$/);
+    if (!match) return rosterFetch(url, options);
+
+    const teamId = Number(match[1]);
+    const sides = teams.map((team) => ({
+      ...team,
+      points: team.id === 1 ? 10 : 0,
+      players: [{
+        ...rosters[team.id][0],
+        lineupGroup: team.id === 1 ? "Starters" : "Bench",
+        points: team.id === 1 ? 10 : 0,
+      }],
+    }));
+    return {
+      ok: true,
+      json: async () => ({
+        scoringPeriodId: 4,
+        matchups: [{
+          id: 1,
+          team: sides[teamId - 1],
+          opponent: sides[2 - teamId],
+        }],
+      }),
+    };
+  });
+
+  render(<App />);
+  const selector = await selectTeam();
+
+  await userEvent.click(screen.getByRole("button", { name: /weekly matchup/i }));
+  expect(await screen.findByRole("heading", { name: "Week 4 matchup" }))
+    .toBeInTheDocument();
+  expect(screen.getByText("Team One leads by 10.00 points")).toBeInTheDocument();
+  expect(screen.getByRole("table", { name: "Starters" })).toHaveTextContent("Josh Allen");
+  expect(screen.getByRole("table", { name: "Bench" })).toHaveTextContent("Patrick Mahomes");
+  expect(screen.getByText("Matchup total: 0.00")).toBeInTheDocument();
+
+  await userEvent.selectOptions(selector, "2");
+  await screen.findByRole("heading", { name: "Week 4 matchup" });
+  expect(screen.getAllByRole("heading", { level: 3 })[0]).toHaveTextContent("Team Two");
+});

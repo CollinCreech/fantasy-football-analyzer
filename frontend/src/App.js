@@ -1,4 +1,5 @@
 import "./App.css";
+import MatchupView from "./components/MatchupView/MatchupView";
 import PlayerCard from "./components/PlayerCard/PlayerCard";
 import { useEffect, useState } from "react";
 
@@ -13,6 +14,7 @@ function App() {
   const [rosterLoading, setRosterLoading] = useState(false);
   const [rosterError, setRosterError] = useState("");
   const [demoMode, setDemoMode] = useState(false);
+  const [view, setView] = useState("roster");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,6 +64,8 @@ function App() {
       return;
     }
 
+    if (view !== "roster") return;
+
     const controller = new AbortController();
 
     async function loadRoster() {
@@ -98,7 +102,7 @@ function App() {
 
     loadRoster();
     return () => controller.abort();
-  }, [selectedTeamId]);
+  }, [selectedTeamId, view]);
 
   const filteredPlayers = rosterPlayers.filter((player) => {
     const matchesSearch = player.name
@@ -120,7 +124,7 @@ function App() {
           is required.
         </p>
       ) : (
-        <p>View your ESPN fantasy team's roster.</p>
+        <p>View your ESPN fantasy team's roster and weekly matchup.</p>
       )}{" "}
       <div className="player-search">
         {teamsLoading && <p role="status">Loading league teams…</p>}
@@ -134,6 +138,7 @@ function App() {
               value={selectedTeamId}
               onChange={(event) => {
                 setSelectedTeamId(event.target.value);
+                if (!event.target.value) setView("roster");
                 setSearchTerm("");
                 setSelectedPosition("ALL");
               }}
@@ -150,44 +155,68 @@ function App() {
           </>
         )}
       </div>
-      <div className="player-search">
-        <label htmlFor="player-search">Search players</label>
-        <input
-          id="player-search"
-          type="search"
-          placeholder="Enter a player name"
-          value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
-        />
-        <label htmlFor="position-filter">Position</label>
-        <select
-          id="position-filter"
-          value={selectedPosition}
-          onChange={(event) => setSelectedPosition(event.target.value)}
-        >
-          <option value="ALL">All positions</option>
-          <option value="QB">Quarterback</option>
-          <option value="RB">Running back</option>
-          <option value="WR">Wide receiver</option>
-          <option value="TE">Tight end</option>
-          <option value="K">Kicker</option>
-          <option value="D/ST">Defense / Special teams</option>
-        </select>
-      </div>
-      {!selectedTeamId && (
-        <p role="status">Select a team to view its roster.</p>
+      {selectedTeamId && (
+        <div className="team-views" role="group" aria-label="Team view">
+          <button
+            type="button"
+            aria-pressed={view === "roster"}
+            onClick={() => setView("roster")}
+          >
+            Roster
+          </button>
+          <button
+            type="button"
+            aria-pressed={view === "matchup"}
+            onClick={() => setView("matchup")}
+          >
+            Weekly matchup
+          </button>
+        </div>
       )}
-      {rosterLoading && <p role="status">Loading roster…</p>}
-      {rosterError && <p role="alert">{rosterError}</p>}
-      {selectedTeamId &&
-        !rosterLoading &&
-        !rosterError &&
-        filteredPlayers.length === 0 && <p role="status">No players found.</p>}
-      <div className="player-list">
-        {filteredPlayers.map((player) => (
-          <PlayerCard key={player.id} player={player} />
-        ))}
-      </div>
+      {view === "matchup" && selectedTeamId ? (
+        <MatchupView key={selectedTeamId} teamId={selectedTeamId} />
+      ) : (
+        <>
+          <div className="player-search">
+            <label htmlFor="player-search">Search players</label>
+            <input
+              id="player-search"
+              type="search"
+              placeholder="Enter a player name"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+            <label htmlFor="position-filter">Position</label>
+            <select
+              id="position-filter"
+              value={selectedPosition}
+              onChange={(event) => setSelectedPosition(event.target.value)}
+            >
+              <option value="ALL">All positions</option>
+              <option value="QB">Quarterback</option>
+              <option value="RB">Running back</option>
+              <option value="WR">Wide receiver</option>
+              <option value="TE">Tight end</option>
+              <option value="K">Kicker</option>
+              <option value="D/ST">Defense / Special teams</option>
+            </select>
+          </div>
+          {!selectedTeamId && (
+            <p role="status">Select a team to view its roster.</p>
+          )}
+          {rosterLoading && <p role="status">Loading roster…</p>}
+          {rosterError && <p role="alert">{rosterError}</p>}
+          {selectedTeamId &&
+            !rosterLoading &&
+            !rosterError &&
+            filteredPlayers.length === 0 && <p role="status">No players found.</p>}
+          <div className="player-list">
+            {filteredPlayers.map((player) => (
+              <PlayerCard key={player.id} player={player} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

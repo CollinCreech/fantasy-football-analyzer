@@ -53,6 +53,23 @@ class DemoModeTests(unittest.TestCase):
             any(player["points"] is None for player in second["players"])
         )
 
+    def test_matchup_keeps_selected_team_first_and_excludes_bench_from_total(self):
+        response = self.client.get("/api/teams/2/matchup")
+
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["scoringPeriodId"], 4)
+        matchup, = data["matchups"]
+        self.assertEqual(matchup["team"]["name"], "Sample Sharks")
+        self.assertEqual(matchup["opponent"]["name"], "Demo Dragons")
+        self.assertEqual(matchup["team"]["points"], 89.7)
+        self.assertEqual(matchup["opponent"]["points"], 87.7)
+        players = {player["name"]: player for player in matchup["team"]["players"]}
+        self.assertEqual(players["Jamie Ellis"]["lineupGroup"], "Bench")
+        self.assertEqual(players["Jamie Ellis"]["points"], 11.3)
+        self.assertEqual(players["Dakota Lane"]["lineupGroup"], "Injured reserve")
+        self.assertIsNone(players["Dakota Lane"]["points"])
+
     def test_unknown_demo_team_returns_404(self):
         response = self.client.get("/api/teams/999/roster")
         self.assertEqual(response.status_code, 404)

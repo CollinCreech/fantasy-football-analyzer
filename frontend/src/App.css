@@ -63,3 +63,30 @@
   background: #eff6ff;
   color: #1e3a8a;
 }
+
+.team-views {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.team-views button {
+  padding: 8px 14px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  background: white;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.team-views button[aria-pressed="true"] {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+  color: white;
+}
+
+.team-views button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
