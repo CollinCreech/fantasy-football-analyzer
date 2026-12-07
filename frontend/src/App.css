@@ -91,3 +91,27 @@
   outline: 3px solid #2563eb;
   outline-offset: 2px;
 }
+
+.start-sit {
+  width: 100%;
+  max-width: 760px;
+}
+
+.start-sit-swaps {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+
+.start-sit-swaps li {
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+}
+
+.start-sit-swaps h3,
+.start-sit-swaps p {
+  margin: 0 0 6px;
+}

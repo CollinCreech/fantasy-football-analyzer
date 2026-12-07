@@ -276,3 +276,30 @@ test("filters waiver picks and compares them with a roster player", async () => 
   );
   expect(screen.getByRole("cell", { name: "+4.00" })).toBeInTheDocument();
 });
+
+test("shows the reason for a start/sit swap", async () => {
+  const rosterFetch = global.fetch;
+  global.fetch = jest.fn(async (url, options) => {
+    if (url !== "/api/teams/1/start-sit") return rosterFetch(url, options);
+    return {
+      ok: true,
+      json: async () => ({
+        weeks: [1, 2, 3],
+        swaps: [{
+          slot: "RB",
+          start: { id: 103, name: "Reserve Runner", average: 12, weeksScored: 3 },
+          sit: { id: 102, name: "Chase Brown", average: 8, weeksScored: 3 },
+          averageGain: 4,
+        }],
+      }),
+    };
+  });
+
+  render(<App />);
+  await selectTeam();
+  await userEvent.click(screen.getByRole("button", { name: "Start/sit" }));
+  expect(await screen.findByRole("heading", { name: /RB · \+4.00 average points/ }))
+    .toBeInTheDocument();
+  expect(screen.getByText("Start Reserve Runner")).toBeInTheDocument();
+  expect(screen.getByText("Sit Chase Brown")).toBeInTheDocument();
+});

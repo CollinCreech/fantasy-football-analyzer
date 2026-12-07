@@ -1,5 +1,6 @@
 import "./App.css";
 import MatchupView from "./components/MatchupView/MatchupView";
+import StartSit from "./components/StartSit";
 import WaiverWire from "./components/WaiverWire/WaiverWire";
 import PlayerCard from "./components/PlayerCard/PlayerCard";
 import { useEffect, useState } from "react";
@@ -179,6 +180,13 @@ function App() {
           >
             Waiver wire
           </button>
+          <button
+            type="button"
+            aria-pressed={view === "start-sit"}
+            onClick={() => setView("start-sit")}
+          >
+            Start/sit
+          </button>
         </div>
       )}
       {view === "matchup" && selectedTeamId && (
@@ -186,6 +194,9 @@ function App() {
       )}
       {view === "waivers" && selectedTeamId && (
         <WaiverWire key={selectedTeamId} teamId={selectedTeamId} />
+      )}
+      {view === "start-sit" && selectedTeamId && (
+        <StartSit key={selectedTeamId} teamId={selectedTeamId} />
       )}
       {view === "roster" && (
         <>

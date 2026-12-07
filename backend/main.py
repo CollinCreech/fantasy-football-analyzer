@@ -257,6 +257,10 @@ WAIVER_STATUSES = {"FREEAGENT": "Free agent", "WAIVERS": "On waivers"}
 WAIVER_POOL_LIMIT = 200
 
 
+def recent_weeks(week):
+    return list(range(max(1, week - 3), week))
+
+
 def recent_player(player, season, weeks):
     scores = actual_scores(player, season)
     points = [
@@ -294,7 +298,7 @@ def get_waivers(team_id: int):
 
     season = data["seasonId"]
     week = data["scoringPeriodId"]
-    weeks = list(range(max(1, week - 3), week))
+    weeks = recent_weeks(week)
     rostered_ids = {
         entry["playerPoolEntry"]["player"]["id"]
         for league_team in teams
@@ -325,6 +329,59 @@ def get_waivers(team_id: int):
         "poolLimit": WAIVER_POOL_LIMIT,
         "poolLimitReached": len(pool) >= WAIVER_POOL_LIMIT,
     }
+
+
+STARTER_SLOTS = {
+    0: "QB", 1: "Team QB", 2: "RB", 3: "RB/WR", 4: "WR", 5: "WR/TE",
+    6: "TE", 7: "Superflex", 8: "DT", 9: "DE", 10: "LB", 11: "DL",
+    12: "CB", 13: "S", 14: "DB", 15: "DP", 16: "D/ST", 17: "K",
+    18: "P", 19: "HC", 23: "Flex",
+}
+UNAVAILABLE_STATUSES = {"OUT", "DOUBTFUL", "IR", "INJURY_RESERVE", "SUSPENSION", "SUSPENDED", "PUP"}
+
+
+@app.get("/api/teams/{team_id}/start-sit")
+def get_start_sit(team_id: int):
+    data = fetch_league("mRoster")
+    team = next((team for team in data.get("teams", []) if team["id"] == team_id), None)
+    if team is None:
+        raise HTTPException(status_code=404, detail="Team not found.")
+    weeks = recent_weeks(data["scoringPeriodId"])
+    starters = []
+    bench = []
+    for entry in (team.get("roster") or {}).get("entries", []):
+        player = entry["playerPoolEntry"]["player"]
+        summary = recent_player(player, data["seasonId"], weeks)
+        if summary["average"] is None:
+            continue
+        slot = entry.get("lineupSlotId")
+        if slot in STARTER_SLOTS:
+            starters.append((slot, summary))
+        elif slot == 20 and player.get("injuryStatus") not in UNAVAILABLE_STATUSES:
+            bench.append((player.get("eligibleSlots") or [], summary))
+
+    candidates = []
+    for slot, starter in starters:
+        for eligible_slots, reserve in bench:
+            gain = round(reserve["average"] - starter["average"], 2)
+            if slot in eligible_slots and gain > 0:
+                candidates.append({
+                    "slot": STARTER_SLOTS[slot],
+                    "start": reserve,
+                    "sit": starter,
+                    "averageGain": gain,
+                })
+
+    # Take the largest improvements first, using each starter and reserve once.
+    candidates.sort(key=lambda swap: -swap["averageGain"])
+    used_players = set()
+    swaps = []
+    for swap in candidates:
+        player_ids = {swap["start"]["id"], swap["sit"]["id"]}
+        if used_players.isdisjoint(player_ids):
+            swaps.append(swap)
+            used_players.update(player_ids)
+    return {"weeks": weeks, "scoredStarters": len(starters), "scoredBench": len(bench), "swaps": swaps}
 
 
 @app.get("/api/players/{player_id}/game-log")

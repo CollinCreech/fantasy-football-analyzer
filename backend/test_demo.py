@@ -85,6 +85,23 @@ class DemoModeTests(unittest.TestCase):
         self.assertEqual(players["Nico Bennett"]["status"], "On waivers")
         self.assertEqual(data["roster"][0]["name"], "Josh Allen")
 
+    def test_start_sit_suggests_eligible_swaps_and_excludes_injured_reserve(self):
+        response = self.client.get("/api/teams/1/start-sit")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["weeks"], [1, 2, 3])
+        self.assertEqual(
+            {(swap["start"]["name"], swap["sit"]["name"], swap["slot"]) for swap in data["swaps"]},
+            {
+                ("Jahmyr Gibbs", "Saquon Barkley", "RB"),
+                ("CeeDee Lamb", "Ja'Marr Chase", "WR"),
+            },
+        )
+        self.assertTrue(all(swap["averageGain"] == 1 for swap in data["swaps"]))
+
+        sharks = self.client.get("/api/teams/2/start-sit").json()
+        self.assertEqual([swap["start"]["name"] for swap in sharks["swaps"]], ["Bijan Robinson"])
+
     def test_unknown_demo_team_returns_404(self):
         response = self.client.get("/api/teams/999/roster")
         self.assertEqual(response.status_code, 404)

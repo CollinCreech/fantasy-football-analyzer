@@ -3,6 +3,10 @@ from copy import deepcopy
 
 SEASON = 2025
 WEEK = 4
+ELIGIBLE_SLOTS = {
+    1: [0, 7], 2: [2, 3, 7, 23], 3: [4, 3, 5, 7, 23],
+    4: [6, 5, 7, 23], 5: [17], 16: [16],
+}
 
 
 def make_player(player_id, name, position_id, points, slot_id=None):
@@ -17,12 +21,13 @@ def make_player(player_id, name, position_id, points, slot_id=None):
         })
 
     return {
-        "lineupSlotId": position_id if slot_id is None else slot_id,
+        "lineupSlotId": ELIGIBLE_SLOTS[position_id][0] if slot_id is None else slot_id,
         "playerPoolEntry": {
             "player": {
                 "id": player_id,
                 "fullName": name,
                 "defaultPositionId": position_id,
+                "eligibleSlots": ELIGIBLE_SLOTS[position_id].copy(),
                 "stats": stats,
             }
         }
