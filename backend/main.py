@@ -11,7 +11,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 import requests
 
+from demo_data import SEASON as DEMO_SEASON
 from demo_data import get_demo_league
+from player_stats import game_log
 
 
 load_dotenv(Path(__file__).with_name(".env"), override=True)
@@ -252,6 +254,19 @@ def get_matchup(team_id: int):
         })
 
     return {"scoringPeriodId": week, "matchups": matchups}
+
+
+@app.get("/api/players/{player_id}/game-log")
+def get_game_log(player_id: int):
+    season = (
+        str(DEMO_SEASON) if is_demo_mode() else os.environ.get("ESPN_SEASON", "").strip()
+    )
+    if not season.isdecimal() or len(season) != 4:
+        raise HTTPException(status_code=503, detail="Set ESPN_SEASON to a four-digit year.")
+    try:
+        return game_log(player_id, int(season))
+    except (requests.RequestException, ValueError, KeyError) as exc:
+        raise HTTPException(status_code=502, detail="Unable to load NFL game logs.") from exc
 
 
 build_directory = Path(__file__).resolve().parent.parent / "build"

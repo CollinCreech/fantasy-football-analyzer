@@ -1,7 +1,7 @@
 from copy import deepcopy
 
 
-SEASON = 2026
+SEASON = 2025
 WEEK = 4
 
 
@@ -38,14 +38,14 @@ DEMO_LEAGUE = {
             "name": "Demo Dragons",
             "roster": {
                 "entries": [
-                    make_player(101, "Alex Rivers", 1, 24.6),
-                    make_player(102, "Jordan Brooks", 2, 18.2),
-                    make_player(103, "Casey Morgan", 2, 0, slot_id=20),
-                    make_player(104, "Taylor Hayes", 3, 21.4),
-                    make_player(105, "Cameron Reed", 3, 12.8, slot_id=20),
-                    make_player(106, "Drew Parker", 4, 9.5),
-                    make_player(107, "Avery Stone", 5, 8, slot_id=17),
-                    make_player(108, "Demo City Defense", 16, 6),
+                    make_player(3918298, "Josh Allen", 1, 24.6),
+                    make_player(3929630, "Saquon Barkley", 2, 18.2),
+                    make_player(4429795, "Jahmyr Gibbs", 2, 0, slot_id=20),
+                    make_player(4362628, "Ja'Marr Chase", 3, 21.4),
+                    make_player(4241389, "CeeDee Lamb", 3, 12.8, slot_id=20),
+                    make_player(15847, "Travis Kelce", 4, 9.5),
+                    make_player(3953687, "Brandon Aubrey", 5, 8, slot_id=17),
+                    make_player(16002, "Buffalo Bills D/ST", 16, 6),
                 ]
             },
         },
@@ -54,14 +54,14 @@ DEMO_LEAGUE = {
             "name": "Sample Sharks",
             "roster": {
                 "entries": [
-                    make_player(201, "Sam Carter", 1, 19.8),
-                    make_player(202, "Riley Bennett", 2, 22.1),
-                    make_player(203, "Jamie Ellis", 2, 11.3, slot_id=20),
-                    make_player(204, "Quinn Foster", 3, 17.6),
-                    make_player(205, "Dakota Lane", 3, None, slot_id=21),
-                    make_player(206, "Reese Walker", 4, 14.2),
-                    make_player(207, "Skyler Mason", 5, 12, slot_id=17),
-                    make_player(208, "Sample Bay Defense", 16, 4),
+                    make_player(3916387, "Lamar Jackson", 1, 19.8),
+                    make_player(3043078, "Derrick Henry", 2, 22.1),
+                    make_player(4430807, "Bijan Robinson", 2, 11.3, slot_id=20),
+                    make_player(4262921, "Justin Jefferson", 3, 17.6),
+                    make_player(4374302, "Amon-Ra St. Brown", 3, None, slot_id=21),
+                    make_player(4432665, "Brock Bowers", 4, 14.2),
+                    make_player(4362081, "Cameron Dicker", 5, 12, slot_id=17),
+                    make_player(16033, "Baltimore Ravens D/ST", 16, 4),
                 ]
             },
         },

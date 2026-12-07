@@ -22,3 +22,56 @@
   margin: 5px 0;
   color: #555;
 }
+
+.player-info {
+  width: 100%;
+  min-width: 0;
+}
+
+.player-card-expanded {
+  grid-column: 1 / -1;
+}
+
+.game-log-toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1e40af;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.game-log {
+  margin-top: 12px;
+}
+
+.game-log-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.game-log table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-log caption {
+  padding-bottom: 6px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.game-log th,
+.game-log td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: right;
+}
+
+.game-log tr > :first-child {
+  text-align: left;
+}

@@ -8,6 +8,8 @@ A React and FastAPI dashboard for viewing private ESPN fantasy football league r
 - Search players and filter by position.
 - Compare both teams’ lineups, scores, and score margin in the current weekly matchup.
 - Display current-week actual fantasy points, including unavailable scores.
+- Open a player card for up to five recent games from [nflverse](https://nflverse.com/),
+  with position-specific NFL stats for quarterbacks, running backs, receivers, tight ends, and kickers.
 - Protect access with app login credentials and keep ESPN cookies on the backend.
 
 Custom projections and lineup recommendations are planned features.
@@ -65,7 +67,8 @@ DEMO_MODE=true
 
 Start the backend and frontend using the local setup instructions.
 Demo mode allows access without app login and never contacts ESPN,
-even when ESPN credentials are configured.
+even when ESPN credentials are configured. Demo teams and fantasy scores
+are fictional. Player game logs use public 2025 NFL stats from nflverse.
 
 For a public Docker demo:
 

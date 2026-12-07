@@ -51,6 +51,12 @@ Try `GET /api/teams`. A successful response contains team IDs and names.
 - `503`: required configuration is missing or invalid.
 - `502`: ESPN access failed; check your cookies and league access.
 
+## Player game logs
+
+The game-log endpoint fetches and caches public nflverse player IDs and weekly
+stats. It uses the configured ESPN season in private mode and the 2025 season
+in demo mode. Opening a game log requires outbound HTTPS to GitHub release assets.
+
 ## Run tests
 
 From the repository root, with the virtual environment activated:

@@ -65,10 +65,10 @@ class DemoModeTests(unittest.TestCase):
         self.assertEqual(matchup["team"]["points"], 89.7)
         self.assertEqual(matchup["opponent"]["points"], 87.7)
         players = {player["name"]: player for player in matchup["team"]["players"]}
-        self.assertEqual(players["Jamie Ellis"]["lineupGroup"], "Bench")
-        self.assertEqual(players["Jamie Ellis"]["points"], 11.3)
-        self.assertEqual(players["Dakota Lane"]["lineupGroup"], "Injured reserve")
-        self.assertIsNone(players["Dakota Lane"]["points"])
+        self.assertEqual(players["Bijan Robinson"]["lineupGroup"], "Bench")
+        self.assertEqual(players["Bijan Robinson"]["points"], 11.3)
+        self.assertEqual(players["Amon-Ra St. Brown"]["lineupGroup"], "Injured reserve")
+        self.assertIsNone(players["Amon-Ra St. Brown"]["points"])
 
     def test_unknown_demo_team_returns_404(self):
         response = self.client.get("/api/teams/999/roster")

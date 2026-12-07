@@ -120,8 +120,8 @@ function App() {
       <h1>Fantasy Football Analyzer</h1>
       {demoMode ? (
         <p className="demo-banner">
-          Demo mode — explore fictional teams and sample scores. No ESPN account
-          is required.
+          Demo mode — explore fictional teams, sample fantasy scores, and real NFL
+          game logs. No ESPN account is required.
         </p>
       ) : (
         <p>View your ESPN fantasy team's roster and weekly matchup.</p>
