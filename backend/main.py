@@ -384,6 +384,36 @@ def get_start_sit(team_id: int):
     return {"weeks": weeks, "scoredStarters": len(starters), "scoredBench": len(bench), "swaps": swaps}
 
 
+@app.get("/api/trade-comparison")
+def get_trade_comparison():
+    data = fetch_league("mRoster", "mSettings")
+    weeks = recent_weeks(data["scoringPeriodId"])
+    counts = (data.get("settings") or {}).get("rosterSettings", {}).get("lineupSlotCounts", {})
+    slots = [
+        {"id": slot, "label": label}
+        for slot, label in STARTER_SLOTS.items()
+        for _ in range(counts.get(str(slot), 0))
+    ]
+
+    teams = []
+    for team in data.get("teams", []):
+        players = []
+        for entry in (team.get("roster") or {}).get("entries", []):
+            player = entry["playerPoolEntry"]["player"]
+            slot = entry.get("lineupSlotId")
+            eligible = set(player.get("eligibleSlots") or [])
+            if slot in STARTER_SLOTS:
+                eligible.add(slot)
+            players.append({
+                **recent_player(player, data["seasonId"], weeks),
+                "eligibleSlots": sorted(eligible),
+                "available": slot != 21 and player.get("injuryStatus") not in UNAVAILABLE_STATUSES,
+            })
+        teams.append({**team_summary(team), "players": players})
+
+    return {"weeks": weeks, "slots": slots, "teams": teams}
+
+
 @app.get("/api/players/{player_id}/game-log")
 def get_game_log(player_id: int):
     season = (

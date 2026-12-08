@@ -37,6 +37,11 @@ def make_player(player_id, name, position_id, points, slot_id=None):
 DEMO_LEAGUE = {
     "seasonId": SEASON,
     "scoringPeriodId": WEEK,
+    "settings": {
+        "rosterSettings": {
+            "lineupSlotCounts": {"0": 1, "2": 1, "4": 1, "6": 1, "16": 1, "17": 1, "20": 2},
+        },
+    },
     "teams": [
         {
             "id": 1,

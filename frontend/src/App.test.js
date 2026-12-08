@@ -303,3 +303,32 @@ test("shows the reason for a start/sit swap", async () => {
   expect(screen.getByText("Start Reserve Runner")).toBeInTheDocument();
   expect(screen.getByText("Sit Chase Brown")).toBeInTheDocument();
 });
+
+test("compares both lineups after exchanging players", async () => {
+  const rosterFetch = global.fetch;
+  global.fetch = jest.fn(async (url, options) => {
+    if (url !== "/api/trade-comparison") return rosterFetch(url, options);
+    return {
+      ok: true,
+      json: async () => ({
+        weeks: [1, 2, 3],
+        slots: [{ id: 0, label: "QB" }],
+        teams: [
+          { ...teams[0], players: [{ ...rosters[1][0], available: true, eligibleSlots: [0], average: 20 }] },
+          { ...teams[1], players: [{ ...rosters[2][0], available: true, eligibleSlots: [0], average: 25 }] },
+        ],
+      }),
+    };
+  });
+
+  render(<App />);
+  await selectTeam();
+  await userEvent.click(screen.getByRole("button", { name: "Trade comparison" }));
+  await userEvent.selectOptions(await screen.findByRole("combobox", { name: "Trade partner" }), "2");
+  await userEvent.click(screen.getByRole("checkbox", { name: /josh allen/i }));
+  expect(screen.queryByRole("table", { name: "Starting lineup" })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("checkbox", { name: /patrick mahomes/i }));
+  expect(screen.getAllByRole("table", { name: "Starting lineup" })).toHaveLength(2);
+  expect(screen.getByText(/20.00 → 25.00 \(\+5.00\)/)).toBeInTheDocument();
+  expect(screen.getByText(/25.00 → 20.00 \(-5.00\)/)).toBeInTheDocument();
+});

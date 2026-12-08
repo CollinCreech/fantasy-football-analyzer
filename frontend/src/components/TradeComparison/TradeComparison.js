@@ -1,0 +1,180 @@
+import { useEffect, useState } from "react";
+import { summarizeRoster } from "./lineup";
+import "./TradeComparison.css";
+
+function PlayerSelection({ team, selected, onChange }) {
+  return (
+    <fieldset className="trade-panel">
+      <legend>{team.name} sends</legend>
+      <div className="trade-players">
+        {team.players.map((player) => (
+          <label key={player.id}>
+            <input
+              type="checkbox"
+              checked={selected.includes(player.id)}
+              onChange={(event) => {
+                onChange(event.target.checked
+                  ? [...selected, player.id]
+                  : selected.filter((id) => id !== player.id));
+              }}
+            />
+            {player.name} · {player.position}
+          </label>
+        ))}
+        {team.players.length === 0 && <p>No roster players available.</p>}
+      </div>
+    </fieldset>
+  );
+}
+
+function formatPoints(points) {
+  return points == null ? "Unavailable" : points.toFixed(2);
+}
+
+function TradeImpact({ team, afterPlayers, slots }) {
+  const before = summarizeRoster(team.players, slots);
+  const after = summarizeRoster(afterPlayers, slots);
+  const complete = slots.length > 0 && before.filled === slots.length && after.filled === slots.length;
+  const difference = complete ? Math.round((after.points - before.points) * 100) / 100 : null;
+  const positions = [...new Set([...before.depth.keys(), ...after.depth.keys()])].sort();
+
+  return (
+    <section className="trade-panel">
+      <h3>{team.name}</h3>
+      {slots.length > 0 ? (
+        <>
+          <p>
+            <strong>Starter points</strong>{" "}
+            {formatPoints(before.points)} → {formatPoints(after.points)}
+            {complete && ` (${difference > 0 ? "+" : ""}${formatPoints(difference)})`}
+          </p>
+          <p>Scored slots filled {before.filled}/{slots.length} → {after.filled}/{slots.length}</p>
+          <table>
+            <caption>Starting lineup</caption>
+            <thead>
+              <tr><th scope="col">Slot</th><th scope="col">Before</th><th scope="col">After</th></tr>
+            </thead>
+            <tbody>
+              {slots.map((slot, index) => (
+                <tr key={index}>
+                  <th scope="row">{slot.label}</th>
+                  <td>{before.lineup[index]?.name ?? "—"}</td>
+                  <td>{after.lineup[index]?.name ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ) : <p>Starting slot settings unavailable.</p>}
+      <table>
+        <caption>Roster depth</caption>
+        <thead>
+          <tr><th scope="col">Position</th><th scope="col">Before</th><th scope="col">After</th></tr>
+        </thead>
+        <tbody>
+          {positions.map((position) => (
+            <tr key={position}>
+              <th scope="row">{position}</th>
+              <td>{before.depth.get(position) ?? 0}</td>
+              <td>{after.depth.get(position) ?? 0}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export default function TradeComparison({ teamId }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(false);
+  const [partnerId, setPartnerId] = useState("");
+  const [outgoing, setOutgoing] = useState([]);
+  const [incoming, setIncoming] = useState([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadTradeData() {
+      try {
+        const response = await fetch("/api/trade-comparison", { signal: controller.signal });
+        if (!response.ok) throw new Error("Unable to load trade rosters.");
+        const result = await response.json();
+        if (!controller.signal.aborted) setData(result);
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      }
+    }
+
+    loadTradeData();
+    return () => controller.abort();
+  }, []);
+
+  if (error) return <p role="alert">Unable to load trade rosters. Reopen the view to retry.</p>;
+  if (!data) return <p role="status">Loading trade rosters…</p>;
+
+  const team = data.teams.find((candidate) => String(candidate.id) === teamId);
+  const partners = data.teams.filter((candidate) => String(candidate.id) !== teamId);
+  const partner = partners.find((candidate) => String(candidate.id) === partnerId);
+  if (!team || !partners.length) return <p role="status">Two league teams are needed to compare a trade.</p>;
+
+  const canCompare = partner && outgoing.length > 0 && incoming.length > 0;
+  const weeks = data.weeks;
+
+  return (
+    <section className="trade-comparison" aria-labelledby="trade-heading">
+      <h2 id="trade-heading">Trade comparison</h2>
+      <label className="trade-partner">
+        Trade partner
+        <select
+          value={partnerId}
+          onChange={(event) => {
+            setPartnerId(event.target.value);
+            setIncoming([]);
+          }}
+        >
+          <option value="">Select a team</option>
+          {partners.map((candidate) => (
+            <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
+          ))}
+        </select>
+      </label>
+      {partner && (
+        <div className="trade-columns">
+          <PlayerSelection team={team} selected={outgoing} onChange={setOutgoing} />
+          <PlayerSelection team={partner} selected={incoming} onChange={setIncoming} />
+        </div>
+      )}
+      {partner && !canCompare && <p>Select at least one player from each team.</p>}
+      {canCompare && (
+        <>
+          {weeks.length > 0 ? (
+            <p>
+              Starter points use eligible players’ averages from{" "}
+              {weeks.length === 1 ? `Week ${weeks[0]}` : `Weeks ${weeks[0]}–${weeks[weeks.length - 1]}`}.
+              A dash marks a slot without an eligible player with recent scoring data.
+            </p>
+          ) : <p>Starter points are unavailable before the first completed week.</p>}
+          <div className="trade-columns">
+            <TradeImpact
+              team={team}
+              afterPlayers={[
+                ...team.players.filter((player) => !outgoing.includes(player.id)),
+                ...partner.players.filter((player) => incoming.includes(player.id)),
+              ]}
+              slots={data.slots}
+            />
+            <TradeImpact
+              team={partner}
+              afterPlayers={[
+                ...partner.players.filter((player) => !incoming.includes(player.id)),
+                ...team.players.filter((player) => outgoing.includes(player.id)),
+              ]}
+              slots={data.slots}
+            />
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

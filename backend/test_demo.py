@@ -102,6 +102,21 @@ class DemoModeTests(unittest.TestCase):
         sharks = self.client.get("/api/teams/2/start-sit").json()
         self.assertEqual([swap["start"]["name"] for swap in sharks["swaps"]], ["Bijan Robinson"])
 
+    def test_trade_comparison_exposes_slot_eligibility_and_recent_scores(self):
+        response = self.client.get("/api/trade-comparison")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["weeks"], [1, 2, 3])
+        self.assertEqual({slot["label"] for slot in data["slots"]}, {
+            "QB", "RB", "WR", "TE", "K", "D/ST",
+        })
+        players = {
+            player["name"]: player for team in data["teams"] for player in team["players"]
+        }
+        self.assertIn(23, players["Jahmyr Gibbs"]["eligibleSlots"])
+        self.assertEqual(players["Jahmyr Gibbs"]["average"], 9.33)
+        self.assertFalse(players["Amon-Ra St. Brown"]["available"])
+
     def test_unknown_demo_team_returns_404(self):
         response = self.client.get("/api/teams/999/roster")
         self.assertEqual(response.status_code, 404)

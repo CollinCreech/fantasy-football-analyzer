@@ -1,0 +1,86 @@
+.trade-comparison {
+  width: 100%;
+  max-width: 960px;
+}
+
+.trade-partner {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.trade-partner select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.trade-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: start;
+}
+
+.trade-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  overflow-wrap: anywhere;
+}
+
+.trade-panel h3 {
+  margin-top: 0;
+}
+
+.trade-panel legend,
+.trade-panel caption {
+  font-weight: 600;
+}
+
+.trade-players {
+  display: grid;
+  gap: 6px;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.trade-players label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px;
+}
+
+.trade-panel table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-panel caption,
+.trade-panel th,
+.trade-panel td {
+  padding: 6px;
+  text-align: left;
+}
+
+.trade-panel th,
+.trade-panel td {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+@media (max-width: 660px) {
+  .trade-columns {
+    grid-template-columns: 1fr;
+  }
+}
