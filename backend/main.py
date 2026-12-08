@@ -172,7 +172,8 @@ def roster_player(entry, season_id, scoring_period_id):
 
 def roster_player_with_projections(entry, season, week):
     player = entry["playerPoolEntry"]["player"]
-    recent = recent_player(player, season, recent_weeks(week))
+    scores = actual_scores(player, season)
+    recent = recent_average(scores, recent_weeks(week))
     espn_points = next(
         (
             stat["appliedTotal"]
@@ -187,6 +188,16 @@ def roster_player_with_projections(entry, season, week):
     )
     return {
         **roster_player(entry, season, week),
+        "scoringHistory": [
+            {
+                "week": previous_week,
+                "points": scores.get(previous_week),
+                "rollingAverage": recent_average(
+                    scores, recent_weeks(previous_week + 1)
+                )["average"],
+            }
+            for previous_week in range(week - 1, max(0, week - 7), -1)
+        ],
         "projections": {
             "recentAverage": recent["average"],
             "weeksScored": recent["weeksScored"],
@@ -286,18 +297,23 @@ def recent_weeks(week):
     return list(range(max(1, week - 3), week))
 
 
-def recent_player(player, season, weeks):
-    scores = actual_scores(player, season)
+def recent_average(scores, weeks):
     points = [
         score for week in weeks
         if isinstance(score := scores.get(week), (int, float))
     ]
     return {
+        "average": round(sum(points) / len(points), 2) if points else None,
+        "weeksScored": len(points),
+    }
+
+
+def recent_player(player, season, weeks):
+    return {
         "id": player["id"],
         "name": player["fullName"],
         "position": POSITION_LABELS.get(player.get("defaultPositionId"), "UNKNOWN"),
-        "average": round(sum(points) / len(points), 2) if points else None,
-        "weeksScored": len(points),
+        **recent_average(actual_scores(player, season), weeks),
     }
 
 

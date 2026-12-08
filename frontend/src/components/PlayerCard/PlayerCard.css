@@ -103,3 +103,38 @@
   font-weight: 400;
   color: #555;
 }
+
+.scoring-history {
+  margin: 8px 0;
+  font-size: 0.875rem;
+}
+
+.scoring-history summary {
+  color: #1e40af;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.scoring-history table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoring-history caption {
+  padding-bottom: 4px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.scoring-history th,
+.scoring-history td {
+  padding: 4px 3px;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: right;
+}
+
+.scoring-history tr > :first-child {
+  text-align: left;
+}

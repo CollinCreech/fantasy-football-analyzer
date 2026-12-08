@@ -5,10 +5,10 @@ from main import get_roster, get_waivers
 
 
 class RosterScoringTests(unittest.TestCase):
-    def get_player(self, stats):
+    def get_player(self, stats, week=4):
         league = {
             "seasonId": 2026,
-            "scoringPeriodId": 4,
+            "scoringPeriodId": week,
             "teams": [{
                 "id": 1,
                 "roster": {
@@ -92,6 +92,27 @@ class RosterScoringTests(unittest.TestCase):
             "weeksScored": 0,
             "espn": 0,
         })
+
+
+    def test_scoring_history_shows_six_completed_weeks_with_rolling_averages(self):
+        player = self.get_player([
+            self.stat(30, scoringPeriodId=1),
+            self.stat(-4, scoringPeriodId=5),
+            self.stat(12, scoringPeriodId=6),
+            self.stat(0, scoringPeriodId=8),
+            self.stat(99, scoringPeriodId=7, statSourceId=1),
+            self.stat(100, scoringPeriodId=9),
+        ], week=9)
+
+        history = player["scoringHistory"]
+        self.assertEqual([entry["week"] for entry in history], [8, 7, 6, 5, 4, 3])
+        self.assertEqual(history[:3], [
+            {"week": 8, "points": 0, "rollingAverage": 6},
+            {"week": 7, "points": None, "rollingAverage": 4},
+            {"week": 6, "points": 12, "rollingAverage": 4},
+        ])
+        self.assertEqual(history[0]["rollingAverage"], player["projections"]["recentAverage"])
+        self.assertEqual(self.get_player([], week=1)["scoringHistory"], [])
 
 
 class WaiverScoringTests(unittest.TestCase):

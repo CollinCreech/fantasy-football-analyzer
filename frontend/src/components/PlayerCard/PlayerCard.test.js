@@ -78,3 +78,26 @@ test("labels demo projections as samples and preserves zero points", () => {
   expect(screen.getByText("ESPN projection")).toBeInTheDocument();
   expect(screen.getByText("12.00")).toBeInTheDocument();
 });
+
+test("shows zero and unavailable fantasy scores separately in scoring history", () => {
+  const player = {
+    id: 123,
+    name: "Test Defense",
+    position: "D/ST",
+    scoringPeriodId: 4,
+    points: 10,
+    scoringHistory: [
+      { week: 3, points: 0, rollingAverage: 3 },
+      { week: 2, points: null, rollingAverage: 6 },
+    ],
+  };
+  render(<PlayerCard player={player} demoMode />);
+
+  const summary = screen.getByText("Scoring history");
+  expect(summary.closest("details")).not.toHaveAttribute("open");
+  fireEvent.click(summary);
+  expect(summary.closest("details")).toHaveAttribute("open");
+  expect(screen.getByRole("table", { name: "Sample fantasy points" })).toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: "0.00" })).toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: "Unavailable" })).toBeInTheDocument();
+});

@@ -6,6 +6,37 @@ function formatPoints(points) {
   return points == null ? "Unavailable" : points.toFixed(2);
 }
 
+function ScoringHistory({ history, demoMode }) {
+  return (
+    <details className="scoring-history">
+      <summary>Scoring history</summary>
+      {history.length === 0 ? (
+        <p>Scores appear after the first completed week.</p>
+      ) : (
+        <table>
+          <caption>{demoMode ? "Sample fantasy points" : "Weekly fantasy points"}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Week</th>
+              <th scope="col">Points</th>
+              <th scope="col">3-week avg</th>
+            </tr>
+          </thead>
+          <tbody>
+            {history.map(({ week, points, rollingAverage }) => (
+              <tr key={week}>
+                <th scope="row">{week}</th>
+                <td>{formatPoints(points)}</td>
+                <td>{formatPoints(rollingAverage)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </details>
+  );
+}
+
 function PlayerCard({ player, demoMode = false }) {
   const [logOpen, setLogOpen] = useState(false);
   const logId = useId();
@@ -44,6 +75,9 @@ function PlayerCard({ player, demoMode = false }) {
               </div>
             )}
           </dl>
+        )}
+        {player.scoringHistory && (
+          <ScoringHistory history={player.scoringHistory} demoMode={demoMode} />
         )}
         {player.position !== "D/ST" && (
           <>
