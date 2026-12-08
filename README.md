@@ -9,6 +9,7 @@ A React and FastAPI dashboard for viewing private ESPN fantasy football league r
 - Compare both teams’ lineups, scores, and score margin in the current weekly matchup.
 - Rank free agents and waiver players by recent fantasy points, filter by position, and compare them with your roster.
 - See eligible start/sit swaps based on recent fantasy scoring.
+- Compare how a hypothetical trade affects both teams’ starting lineups and roster depth.
 - Display current-week actual fantasy points, including unavailable scores.
 - Open a player card for up to five recent games from [nflverse](https://nflverse.com/),
   with position-specific NFL stats for quarterbacks, running backs, receivers, tight ends, and kickers.
@@ -116,3 +117,22 @@ Open http://localhost:8000. The container serves both the built frontend and API
 Credentials are supplied at runtime; environment files are excluded from the image.
 
 For hosted deployments, set the build context to the repository root and the Dockerfile path to `Dockerfile`. Configure the same environment variables through your hosting service and use HTTPS. The container listens on `PORT`, defaulting to 10000.
+
+
+## Release versions
+
+The current release is **0.2.0**, which includes weekly matchups, NFL game logs,
+waiver rankings, start/sit suggestions, and trade comparison.
+The app version lives in `frontend/package.json`. Use a minor bump for a
+feature release and a patch bump for fixes. To update the package and lockfile
+together, run `npm --prefix frontend version minor --no-git-tag-version`
+or replace `minor` with `patch`.
+
+Build and run the versioned Docker demo from the project root:
+
+```bash
+docker build -t fantasy-football-analyzer:0.2.0 .
+docker run --rm -e DEMO_MODE=true -p 8000:10000 fantasy-football-analyzer:0.2.0
+```
+
+Tag the release commit manually as `v0.2.0` after committing the changes.
