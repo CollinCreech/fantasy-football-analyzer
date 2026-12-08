@@ -10,12 +10,11 @@ A React and FastAPI dashboard for viewing private ESPN fantasy football league r
 - Rank free agents and waiver players by recent fantasy points, filter by position, and compare them with your roster.
 - See eligible start/sit swaps based on recent fantasy scoring.
 - Compare how a hypothetical trade affects both teams’ starting lineups and roster depth.
-- Display current-week actual fantasy points, including unavailable scores.
+- Display current-week actual fantasy points and a projection based on the previous three weeks, alongside ESPN’s projection when available.
 - Open a player card for up to five recent games from [nflverse](https://nflverse.com/),
   with position-specific NFL stats for quarterbacks, running backs, receivers, tight ends, and kickers.
 - Protect access with app login credentials and keep ESPN cookies on the backend.
 
-Custom projections are a planned feature.
 
 ## Project layout
 

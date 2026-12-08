@@ -244,9 +244,15 @@ function App() {
             !rosterLoading &&
             !rosterError &&
             filteredPlayers.length === 0 && <p role="status">No players found.</p>}
+          {filteredPlayers.length > 0 && (
+            <p className="roster-projection-note">
+              Projections average available fantasy scores from the previous three weeks.
+              {!demoMode && " ESPN projections use ESPN’s current-week estimate."}
+            </p>
+          )}
           <div className="player-list">
             {filteredPlayers.map((player) => (
-              <PlayerCard key={player.id} player={player} />
+              <PlayerCard key={player.id} player={player} demoMode={demoMode} />
             ))}
           </div>
         </>

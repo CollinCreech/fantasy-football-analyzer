@@ -170,6 +170,31 @@ def roster_player(entry, season_id, scoring_period_id):
     }
 
 
+def roster_player_with_projections(entry, season, week):
+    player = entry["playerPoolEntry"]["player"]
+    recent = recent_player(player, season, recent_weeks(week))
+    espn_points = next(
+        (
+            stat["appliedTotal"]
+            for stat in player.get("stats", [])
+            if stat.get("seasonId") == season
+            and stat.get("scoringPeriodId") == week
+            and stat.get("statSourceId") == 1
+            and stat.get("statSplitTypeId") == 1
+            and isinstance(stat.get("appliedTotal"), (int, float))
+        ),
+        None,
+    )
+    return {
+        **roster_player(entry, season, week),
+        "projections": {
+            "recentAverage": recent["average"],
+            "weeksScored": recent["weeksScored"],
+            "espn": espn_points,
+        },
+    }
+
+
 @app.get("/api/teams/{team_id}/roster")
 def get_roster(team_id: int):
     data = fetch_league("mRoster")
@@ -186,7 +211,7 @@ def get_roster(team_id: int):
     scoring_period_id = data["scoringPeriodId"]
 
     roster = [
-        roster_player(entry, season_id, scoring_period_id)
+        roster_player_with_projections(entry, season_id, scoring_period_id)
         for entry in selected_team.get("roster", {}).get("entries", [])
     ]
 

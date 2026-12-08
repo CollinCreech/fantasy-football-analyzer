@@ -66,6 +66,34 @@ class RosterScoringTests(unittest.TestCase):
         self.assertIsNone(player["points"])
 
 
+    def test_projections_keep_recent_actuals_and_current_espn_estimate_separate(self):
+        player = self.get_player([
+            self.stat(0, scoringPeriodId=1),
+            self.stat(16, scoringPeriodId=3),
+            self.stat(99, scoringPeriodId=3, statSourceId=1),
+            self.stat(99, scoringPeriodId=2, seasonId=2025),
+            self.stat(99, scoringPeriodId=0, statSourceId=1),
+            self.stat(18, statSourceId=1),
+            self.stat(100),
+        ])
+
+        self.assertEqual(player["points"], 100)
+        self.assertEqual(player["projections"], {
+            "recentAverage": 8,
+            "weeksScored": 2,
+            "espn": 18,
+        })
+
+    def test_projections_preserve_zero_and_missing_history(self):
+        player = self.get_player([self.stat(0, statSourceId=1)])
+
+        self.assertEqual(player["projections"], {
+            "recentAverage": None,
+            "weeksScored": 0,
+            "espn": 0,
+        })
+
+
 class WaiverScoringTests(unittest.TestCase):
     def test_excludes_rostered_players_and_unfinished_week_scores(self):
         def player(player_id, name):

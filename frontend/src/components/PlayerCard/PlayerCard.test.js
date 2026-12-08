@@ -57,3 +57,24 @@ test("loads the public game log on demand and displays zero stats", async () => 
     global.fetch = originalFetch;
   }
 });
+
+test("labels demo projections as samples and preserves zero points", () => {
+  const player = {
+    id: 123,
+    name: "Test Player",
+    position: "RB",
+    scoringPeriodId: 4,
+    points: 10,
+    projections: { recentAverage: 0, weeksScored: 1, espn: 12 },
+  };
+  const { rerender } = render(<PlayerCard player={player} demoMode />);
+
+  expect(screen.getByText("Sample projection")).toBeInTheDocument();
+  expect(screen.getByText(/1 scored week/)).toBeInTheDocument();
+  expect(screen.queryByText("ESPN projection")).not.toBeInTheDocument();
+
+  rerender(<PlayerCard player={player} />);
+  expect(screen.getByText("Recent-form projection")).toBeInTheDocument();
+  expect(screen.getByText("ESPN projection")).toBeInTheDocument();
+  expect(screen.getByText("12.00")).toBeInTheDocument();
+});

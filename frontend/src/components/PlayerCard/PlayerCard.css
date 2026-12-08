@@ -75,3 +75,31 @@
 .game-log tr > :first-child {
   text-align: left;
 }
+
+.player-projections {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 10px 0;
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-projections > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.player-projections dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.player-projections small {
+  font-weight: 400;
+  color: #555;
+}

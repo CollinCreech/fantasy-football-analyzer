@@ -2,9 +2,16 @@ import { useId, useState } from "react";
 import GameLog from "./GameLog";
 import "./PlayerCard.css";
 
-function PlayerCard({ player }) {
+function formatPoints(points) {
+  return points == null ? "Unavailable" : points.toFixed(2);
+}
+
+function PlayerCard({ player, demoMode = false }) {
   const [logOpen, setLogOpen] = useState(false);
   const logId = useId();
+  const projections = player.projections;
+  const recentAverage = projections?.recentAverage;
+  const weeksScored = projections?.weeksScored;
   return (
     <div className={logOpen ? "player-card player-card-expanded" : "player-card"}>
       <div className="player-info">
@@ -17,8 +24,27 @@ function PlayerCard({ player }) {
         )}
         <p>
           Week {player.scoringPeriodId} points:{" "}
-          {player.points == null ? "Unavailable" : player.points.toFixed(2)}
+          {formatPoints(player.points)}
         </p>
+        {projections && (
+          <dl className="player-projections" aria-label="Fantasy projections">
+            <div>
+              <dt>{demoMode ? "Sample projection" : "Recent-form projection"}</dt>
+              <dd>
+                {formatPoints(recentAverage)}
+                {recentAverage != null && (
+                  <small> · {weeksScored} scored {weeksScored === 1 ? "week" : "weeks"}</small>
+                )}
+              </dd>
+            </div>
+            {!demoMode && (
+              <div>
+                <dt>ESPN projection</dt>
+                <dd>{formatPoints(projections.espn)}</dd>
+              </div>
+            )}
+          </dl>
+        )}
         {player.position !== "D/ST" && (
           <>
             <button
