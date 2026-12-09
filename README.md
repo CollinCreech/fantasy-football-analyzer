@@ -5,6 +5,7 @@ A React and FastAPI dashboard for viewing private ESPN fantasy football league r
 ## Features
 
 - Select a league team and view its roster.
+- Browse league standings by playoff seed, points for, or points against.
 - Search players and filter by position.
 - Compare both teams’ lineups, scores, and score margin in the current weekly matchup.
 - Rank free agents and waiver players by recent fantasy points, filter by position, and compare them with your roster.

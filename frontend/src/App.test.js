@@ -332,3 +332,31 @@ test("compares both lineups after exchanging players", async () => {
   expect(screen.getByText(/20.00 → 25.00 \(\+5.00\)/)).toBeInTheDocument();
   expect(screen.getByText(/25.00 → 20.00 \(-5.00\)/)).toBeInTheDocument();
 });
+
+test("shows league standings, highlights my team, and sorts by points", async () => {
+  const rosterFetch = global.fetch;
+  global.fetch = jest.fn(async (url, options) => {
+    if (url !== "/api/standings") return rosterFetch(url, options);
+    return {
+      ok: true,
+      json: async () => ({
+        season: 2025,
+        teams: [
+          { ...teams[0], seed: 2, wins: 1, losses: 2, ties: 0, pointsFor: 304.8 },
+          { ...teams[1], seed: 1, wins: 2, losses: 1, ties: 0, pointsFor: 287.45 },
+        ],
+      }),
+    };
+  });
+
+  render(<App />);
+  await selectTeam();
+  await userEvent.click(screen.getByRole("button", { name: "Standings" }));
+  await screen.findByRole("table", { name: "2025 season" });
+  expect(screen.getAllByRole("rowheader")[0]).toHaveTextContent("Team Two");
+  expect(screen.getByRole("rowheader", { name: /team one.*my team/i })).toBeInTheDocument();
+
+  await userEvent.selectOptions(screen.getByRole("combobox", { name: "Sort by" }), "pointsFor");
+  expect(screen.getAllByRole("rowheader")[0]).toHaveTextContent("Team One");
+  expect(screen.getByRole("cell", { name: "304.80" })).toBeInTheDocument();
+});

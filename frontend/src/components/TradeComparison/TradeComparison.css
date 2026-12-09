@@ -79,6 +79,46 @@
   border-bottom: 1px solid #e5e7eb;
 }
 
+.trade-finder {
+  margin-bottom: 16px;
+}
+
+.trade-finder button {
+  padding: 8px 14px;
+  border: 1px solid #1e3a8a;
+  border-radius: 6px;
+  background: white;
+  color: #1e3a8a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.trade-finder > button {
+  background: #1e3a8a;
+  color: white;
+}
+
+.trade-finder button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.trade-finder ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+
+.trade-finder li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  border-top: 1px solid #e5e7eb;
+  padding: 10px 0;
+}
+
 @media (max-width: 660px) {
   .trade-columns {
     grid-template-columns: 1fr;

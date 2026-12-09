@@ -1,6 +1,7 @@
 import "./App.css";
 import MatchupView from "./components/MatchupView/MatchupView";
 import TradeComparison from "./components/TradeComparison/TradeComparison";
+import LeagueStandings from "./components/LeagueStandings";
 import StartSit from "./components/StartSit";
 import WaiverWire from "./components/WaiverWire/WaiverWire";
 import PlayerCard from "./components/PlayerCard/PlayerCard";
@@ -195,6 +196,13 @@ function App() {
           >
             Trade comparison
           </button>
+          <button
+            type="button"
+            aria-pressed={view === "standings"}
+            onClick={() => setView("standings")}
+          >
+            Standings
+          </button>
         </div>
       )}
       {view === "matchup" && selectedTeamId && (
@@ -209,6 +217,7 @@ function App() {
       {view === "trade" && selectedTeamId && (
         <TradeComparison key={selectedTeamId} teamId={selectedTeamId} />
       )}
+      {view === "standings" && <LeagueStandings selectedTeamId={selectedTeamId} />}
       {view === "roster" && (
         <>
           <div className="player-search">

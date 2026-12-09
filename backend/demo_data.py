@@ -46,6 +46,11 @@ DEMO_LEAGUE = {
         {
             "id": 1,
             "name": "Demo Dragons",
+            "playoffSeed": 2,
+            "record": {"overall": {
+                "wins": 1, "losses": 2, "ties": 0,
+                "pointsFor": 287.45, "pointsAgainst": 304.8,
+            }},
             "roster": {
                 "entries": [
                     make_player(3918298, "Josh Allen", 1, 24.6),
@@ -62,6 +67,11 @@ DEMO_LEAGUE = {
         {
             "id": 2,
             "name": "Sample Sharks",
+            "playoffSeed": 1,
+            "record": {"overall": {
+                "wins": 2, "losses": 1, "ties": 0,
+                "pointsFor": 304.8, "pointsAgainst": 287.45,
+            }},
             "roster": {
                 "entries": [
                     make_player(3916387, "Lamar Jackson", 1, 19.8),

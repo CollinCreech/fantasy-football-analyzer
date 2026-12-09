@@ -117,6 +117,16 @@ class DemoModeTests(unittest.TestCase):
         self.assertEqual(players["Jahmyr Gibbs"]["average"], 9.33)
         self.assertFalse(players["Amon-Ra St. Brown"]["available"])
 
+    def test_standings_returns_demo_records(self):
+        response = self.client.get("/api/standings")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["season"], 2025)
+        teams = {team["name"]: team for team in data["teams"]}
+        self.assertEqual(teams["Sample Sharks"]["seed"], 1)
+        self.assertEqual(teams["Demo Dragons"]["ties"], 0)
+        self.assertEqual(teams["Demo Dragons"]["pointsAgainst"], 304.8)
+
     def test_unknown_demo_team_returns_404(self):
         response = self.client.get("/api/teams/999/roster")
         self.assertEqual(response.status_code, 404)

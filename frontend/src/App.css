@@ -115,3 +115,58 @@
 .start-sit-swaps p {
   margin: 0 0 6px;
 }
+
+.league-standings {
+  width: 100%;
+  max-width: 960px;
+}
+
+.standings-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.standings-sort select {
+  padding: 8px 10px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.standings-table {
+  overflow-x: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+}
+
+.standings-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings-table caption,
+.standings-table th,
+.standings-table td {
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.standings-table caption {
+  font-weight: 600;
+}
+
+.standings-table th,
+.standings-table td {
+  border-top: 1px solid #e5e7eb;
+}
+
+.standings-table thead,
+.standings-selected {
+  background: #eff6ff;
+}

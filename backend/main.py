@@ -146,6 +146,26 @@ def get_teams():
     return [team_summary(team) for team in data.get("teams", [])]
 
 
+@app.get("/api/standings")
+def get_standings():
+    data = fetch_league("mTeam")
+    standings = []
+    for team in data.get("teams", []):
+        record = (team.get("record") or {}).get("overall") or {}
+        seed = team.get("playoffSeed")
+        standings.append({
+            **team_summary(team),
+            "seed": seed if isinstance(seed, int) and seed > 0 else None,
+            "wins": record.get("wins"),
+            "losses": record.get("losses"),
+            "ties": record.get("ties"),
+            "pointsFor": record.get("pointsFor"),
+            "pointsAgainst": record.get("pointsAgainst"),
+        })
+
+    return {"season": data.get("seasonId"), "teams": standings}
+
+
 def actual_scores(player, season_id):
     return {
         stat["scoringPeriodId"]: stat.get("appliedTotal")
