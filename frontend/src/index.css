@@ -16,3 +16,24 @@ code {
   font-family:
     source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
+
+:root {
+  --ink: #142b27;
+  --muted: #49605a;
+  --surface: #fff;
+  --tint: #eaf2ec;
+  --line: #d7e3dc;
+  --line-strong: #abbfb4;
+  --green: #14604a;
+  --accent: #d4f684;
+  --radius: 14px;
+  --shadow: 0 6px 18px #18392c0b;
+  --page-gutter: clamp(1rem, 4vw, 3rem);
+  color: var(--ink);
+  background: #f5f8f5;
+}
+
+:focus-visible {
+  outline: 3px solid #238d6e;
+  outline-offset: 3px;
+}

@@ -67,7 +67,7 @@ test("shows a selection prompt without loading a roster initially", async () => 
   expect(
     screen.getByText("Select a team to view its roster."),
   ).toBeInTheDocument();
-  expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
+  expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
   expect(global.fetch).toHaveBeenCalledTimes(2);
 });
 
@@ -79,7 +79,7 @@ test("loads the selected team's roster", async () => {
     "/api/teams/1/roster",
     expect.objectContaining({ signal: expect.anything() }),
   );
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(2);
+  expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
   expect(
     screen.getByRole("heading", { name: "Chase Brown" }),
   ).toBeInTheDocument();
@@ -95,7 +95,7 @@ test("combines case-insensitive search with position filtering", async () => {
   await userEvent.type(search, " JOSH ");
   await userEvent.selectOptions(position, "QB");
 
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+  expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(1);
   expect(
     screen.getByRole("heading", { name: "Josh Allen" }),
   ).toBeInTheDocument();
@@ -103,18 +103,18 @@ test("combines case-insensitive search with position filtering", async () => {
   await userEvent.selectOptions(position, "RB");
 
   expect(screen.getByText("No players found.")).toBeInTheDocument();
-  expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
+  expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
 
   await userEvent.clear(search);
 
   expect(
     screen.getByRole("heading", { name: "Chase Brown" }),
   ).toBeInTheDocument();
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+  expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(1);
 
   await userEvent.selectOptions(position, "ALL");
 
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(2);
+  expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
 });
 
 test("switching teams resets filters and replaces the roster", async () => {
@@ -130,7 +130,7 @@ test("switching teams resets filters and replaces the roster", async () => {
 
   expect(search).toHaveValue("");
   expect(position).toHaveValue("ALL");
-  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+  expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(1);
   expect(
     screen.queryByRole("heading", { name: "Chase Brown" }),
   ).not.toBeInTheDocument();
@@ -143,7 +143,7 @@ test("clearing the team selection removes the roster", async () => {
   await userEvent.selectOptions(selector, "");
 
   await waitFor(() => {
-    expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
+    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
   });
   expect(
     screen.getByText("Select a team to view its roster."),
@@ -160,7 +160,7 @@ test("shows an error and removes the old roster when a request fails", async () 
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Unable to load roster.",
   );
-  expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
+  expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
   expect(screen.queryByText("No players found.")).not.toBeInTheDocument();
 });
 

@@ -46,14 +46,14 @@ function PlayerCard({ player, demoMode = false }) {
   return (
     <div className={logOpen ? "player-card player-card-expanded" : "player-card"}>
       <div className="player-info">
-        <h2>{player.name}</h2>
         {player.position && (
-          <p>
+          <p className="player-position">
             {player.position}
             {player.team ? ` - ${player.team}` : ""}
           </p>
         )}
-        <p>
+        <h3>{player.name}</h3>
+        <p className="player-week-score">
           Week {player.scoringPeriodId} points:{" "}
           {formatPoints(player.points)}
         </p>

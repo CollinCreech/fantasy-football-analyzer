@@ -1,150 +1,222 @@
 .App {
   min-height: 100vh;
-  padding: 30px;
+}
 
-  display: flex;
-  flex-direction: column;
+.app-masthead {
+  color: #fff;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 111px, #ffffff0b 111px 112px),
+    linear-gradient(118deg, #0c231c, #174b38);
+  border-bottom: 4px solid var(--accent);
+}
+
+.app-masthead-inner,
+.app-main {
+  width: min(100% - 2 * var(--page-gutter), 1240px);
+  margin-inline: auto;
+}
+
+.app-masthead-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 320px);
   align-items: center;
-
-  background-color: #f4f4f4;
+  gap: 24px 48px;
+  padding-block: clamp(2rem, 5vw, 4rem);
 }
 
-.App h1,
-.App > p {
-  text-align: center;
+.app-intro h1 {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
 }
 
-.player-search {
-  display: flex;
-  flex-direction: column;
+.app-intro h1 span {
+  color: var(--accent);
+}
+
+.app-intro p {
+  margin: 1rem 0 0;
+  color: #deeee4;
+  line-height: 1.55;
+}
+
+.team-picker {
+  display: grid;
+  min-width: 0;
   gap: 8px;
-  width: 100%;
-  max-width: 480px;
-  margin: 16px 0 24px;
+  padding: 18px;
+  border: 1px solid #ffffff40;
+  border-radius: var(--radius);
+  background: #081e17a8;
 }
 
-.player-search label {
-  font-weight: 600;
+.team-picker p {
+  margin: 0;
 }
 
-.player-search input,
-.player-search select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #767676;
-  border-radius: 6px;
+.team-picker label,
+.player-search label,
+.standings-sort {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.App :is(select, input[type="search"]) {
+  min-width: 0;
+  min-height: 44px;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  padding: 8px 12px;
   font: inherit;
 }
 
-.player-search input:focus-visible,
-.player-search select:focus-visible {
-  outline: 3px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.player-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 16px;
+.team-picker select {
   width: 100%;
-  max-width: 1100px;
 }
 
-@media (max-width: 480px) {
-  .App {
-    padding: 16px;
-  }
+.app-masthead :focus-visible {
+  outline-color: var(--accent);
 }
 
-.demo-banner {
-  padding: 1rem;
-  border: 1px solid #93c5fd;
-  border-radius: 8px;
-  background: #eff6ff;
-  color: #1e3a8a;
+.app-main {
+  padding-block: 20px 48px;
+}
+
+.app-main > section {
+  width: 100%;
+  max-width: none;
+}
+
+.app-main > section > h2 {
+  margin: 0 0 16px;
+  font-size: clamp(1.8rem, 4vw, 2.55rem);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+
+.app-main > section > p,
+.roster-projection-note {
+  color: var(--muted);
+  line-height: 1.55;
 }
 
 .team-views {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
+  gap: 6px;
+  margin-bottom: 24px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .team-views button {
-  padding: 8px 14px;
-  border: 1px solid #767676;
-  border-radius: 6px;
-  background: white;
-  color: #1f2937;
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
   font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
+.team-views button:hover {
+  background: var(--tint);
+}
+
 .team-views button[aria-pressed="true"] {
-  background: #1e3a8a;
-  border-color: #1e3a8a;
-  color: white;
+  background: var(--green);
+  color: #fff;
 }
 
-.team-views button:focus-visible {
-  outline: 3px solid #2563eb;
-  outline-offset: 2px;
+.player-search {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--tint);
 }
 
-.start-sit {
-  width: 100%;
-  max-width: 760px;
+.player-search label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.player-list,
+.start-sit-swaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.roster-projection-note {
+  font-size: 0.9rem;
+}
+
+.roster-view > [role="status"]:not(:empty) {
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .start-sit-swaps {
-  display: grid;
-  gap: 12px;
   list-style: none;
   padding: 0;
 }
 
 .start-sit-swaps li {
-  padding: 16px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: white;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .start-sit-swaps h3,
 .start-sit-swaps p {
   margin: 0 0 6px;
+  overflow-wrap: anywhere;
 }
 
-.league-standings {
-  width: 100%;
-  max-width: 960px;
+.start-sit-swaps h3 {
+  color: var(--green);
 }
 
 .standings-sort {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 16px;
-  font-weight: 600;
 }
 
-.standings-sort select {
-  padding: 8px 10px;
-  border: 1px solid #767676;
-  border-radius: 6px;
-  font: inherit;
-}
-
-.standings-table {
+.standings-table,
+.waiver-table {
   overflow-x: auto;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.standings-table table {
+.standings-table table,
+.waiver-table table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
@@ -152,21 +224,43 @@
 
 .standings-table caption,
 .standings-table th,
-.standings-table td {
-  padding: 8px 12px;
+.standings-table td,
+.waiver-table th,
+.waiver-table td {
+  padding: 12px 16px;
   text-align: left;
 }
 
 .standings-table caption {
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.standings-table th,
-.standings-table td {
-  border-top: 1px solid #e5e7eb;
+.standings-table tbody tr,
+.waiver-table tbody tr {
+  border-top: 1px solid var(--line);
 }
 
 .standings-table thead,
+.waiver-table thead,
 .standings-selected {
-  background: #eff6ff;
+  background: var(--tint);
+}
+
+.standings-selected th {
+  color: var(--green);
+}
+
+@media (max-width: 680px) {
+  .app-masthead-inner,
+  .player-search {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-picker {
+    width: min(100%, 360px);
+  }
+
+  .team-views button {
+    flex-basis: 30%;
+  }
 }

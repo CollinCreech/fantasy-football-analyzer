@@ -2,25 +2,39 @@
   width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-
-  padding: 15px;
-  border: 1px solid #ccc;
-  border-radius: 10px;
-
-  background-color: white;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.player-info h2 {
-  margin: 0;
-  font-size: 20px;
+.player-info h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
 }
 
 .player-info p {
   margin: 5px 0;
-  color: #555;
+  color: var(--muted);
+}
+
+.player-info .player-position {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 750;
+}
+
+.player-info .player-week-score {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .player-info {
@@ -33,12 +47,14 @@
 }
 
 .game-log-toggle {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #1e40af;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--green);
   font: inherit;
-  text-decoration: underline;
+  font-weight: 650;
   cursor: pointer;
 }
 
@@ -68,7 +84,7 @@
 .game-log th,
 .game-log td {
   padding: 6px 10px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--line);
   text-align: right;
 }
 
@@ -81,8 +97,8 @@
   gap: 6px;
   margin: 12px 0;
   padding: 10px 0;
-  border-top: 1px solid #e5e7eb;
-  border-bottom: 1px solid #e5e7eb;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
@@ -101,7 +117,7 @@
 
 .player-projections small {
   font-weight: 400;
-  color: #555;
+  color: var(--muted);
 }
 
 .scoring-history {
@@ -110,7 +126,7 @@
 }
 
 .scoring-history summary {
-  color: #1e40af;
+  color: var(--green);
   cursor: pointer;
   text-decoration: underline;
 }
@@ -131,7 +147,7 @@
 .scoring-history th,
 .scoring-history td {
   padding: 4px 3px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--line);
   text-align: right;
 }
 
