@@ -46,6 +46,26 @@ test("finds a mutual upgrade and loads it into the lineup comparison", async () 
     expect(screen.getByText("28.00 → 41.00 (+13.00)")).toBeInTheDocument();
     expect(screen.getByText("30.00 → 32.00 (+2.00)")).toBeInTheDocument();
 
+    const format = screen.getByRole("combobox", { name: "Trade format" });
+    await userEvent.selectOptions(format, "2:1");
+    expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    await userEvent.click(screen.getByRole("button", {
+      name: "Preview trade sending Reserve Runner + Low-scoring Receiver for Starting Receiver",
+    }));
+    expect(screen.getByRole("checkbox", { name: /low-scoring receiver/i })).toBeChecked();
+    expect(screen.getByText(/trade partner gains 1 roster player/i)).toBeInTheDocument();
+
+    await userEvent.selectOptions(format, "1:2");
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    await userEvent.click(screen.getByRole("button", {
+      name: "Preview trade sending Reserve Runner for Low-scoring Runner + Starting Receiver",
+    }));
+    expect(screen.getByRole("checkbox", { name: /low-scoring runner/i })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /starting receiver/i })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: /low-scoring receiver/i })).not.toBeChecked();
+    expect(screen.getByText(/my team gains 1 roster player/i)).toBeInTheDocument();
+
     await userEvent.selectOptions(partner, "3");
     expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Find trades" }));

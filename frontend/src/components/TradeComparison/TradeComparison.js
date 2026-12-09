@@ -33,12 +33,27 @@ function formatPoints(points) {
 
 function TradeFinder({ team, partner, slots, onPreview }) {
   const [result, setResult] = useState(null);
+  const [format, setFormat] = useState("1:1");
+  const [outgoingSize, incomingSize] = format.split(":").map(Number);
 
   return (
     <section className="trade-panel trade-finder" aria-labelledby="trade-finder-heading">
       <h3 id="trade-finder-heading">Trade finder</h3>
-      <p>Find up to five one-for-one swaps that improve both teams’ recent starter averages, ranked by your team’s gain.</p>
-      <button type="button" onClick={() => setResult(findMutualSwaps(team, partner, slots))}>
+      <p>Find up to five trades that improve both teams’ recent starter averages, ranked by your team’s gain.</p>
+      <label className="trade-partner">
+        Trade format
+        <select value={format} onChange={(event) => {
+          setFormat(event.target.value);
+          setResult(null);
+        }}>
+          <option value="1:1">Send 1, receive 1</option>
+          <option value="2:1">Send 2, receive 1</option>
+          <option value="1:2">Send 1, receive 2</option>
+        </select>
+      </label>
+      <button type="button" onClick={() => {
+        setResult(findMutualSwaps(team, partner, slots, outgoingSize, incomingSize));
+      }}>
         Find trades
       </button>
       <div aria-live="polite">
@@ -46,25 +61,31 @@ function TradeFinder({ team, partner, slots, onPreview }) {
           <p>Both teams need a complete starting lineup with recent scoring data to find swaps.</p>
         )}
         {result?.hasCompleteLineups && result.swaps.length === 0 && (
-          <p>No one-for-one swaps improve both starting lineups.</p>
+          <p>No trades in this format improve both starting lineups.</p>
         )}
         {result?.swaps.length > 0 && (
           <ul>
-            {result.swaps.map(({ outgoing, incoming, teamGain, partnerGain }) => (
-              <li key={`${outgoing.id}-${incoming.id}`}>
-                <div>
-                  <strong>Send {outgoing.name} · Receive {incoming.name}</strong>
-                  <div>{team.name} +{formatPoints(teamGain)} · {partner.name} +{formatPoints(partnerGain)} points</div>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`Preview trade sending ${outgoing.name} for ${incoming.name}`}
-                  onClick={() => onPreview(outgoing.id, incoming.id)}
-                >
-                  Preview trade
-                </button>
-              </li>
-            ))}
+            {result.swaps.map(({ outgoing, incoming, teamGain, partnerGain }) => {
+              const outgoingNames = outgoing.map((player) => player.name).join(" + ");
+              const incomingNames = incoming.map((player) => player.name).join(" + ");
+              const outgoingIds = outgoing.map((player) => player.id);
+              const incomingIds = incoming.map((player) => player.id);
+              return (
+                <li key={`${outgoingIds.join(",")}:${incomingIds.join(",")}`}>
+                  <div>
+                    <strong>Send {outgoingNames} · Receive {incomingNames}</strong>
+                    <div>{team.name} +{formatPoints(teamGain)} · {partner.name} +{formatPoints(partnerGain)} points</div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`Preview trade sending ${outgoingNames} for ${incomingNames}`}
+                    onClick={() => onPreview(outgoingIds, incomingIds)}
+                  >
+                    Preview trade
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -185,9 +206,9 @@ export default function TradeComparison({ teamId }) {
           team={team}
           partner={partner}
           slots={data.slots}
-          onPreview={(outgoingId, incomingId) => {
-            setOutgoing([outgoingId]);
-            setIncoming([incomingId]);
+          onPreview={(outgoingIds, incomingIds) => {
+            setOutgoing(outgoingIds);
+            setIncoming(incomingIds);
           }}
         />
       )}
@@ -207,6 +228,13 @@ export default function TradeComparison({ teamId }) {
               A dash marks a slot without an eligible player with recent scoring data.
             </p>
           ) : <p>Starter points are unavailable before the first completed week.</p>}
+          {outgoing.length !== incoming.length && (
+            <p>
+              {incoming.length > outgoing.length ? team.name : partner.name} gains{" "}
+              {Math.abs(incoming.length - outgoing.length)} roster{" "}
+              {Math.abs(incoming.length - outgoing.length) === 1 ? "player" : "players"} and may need to free up space.
+            </p>
+          )}
           <div className="trade-columns">
             <TradeImpact
               team={team}

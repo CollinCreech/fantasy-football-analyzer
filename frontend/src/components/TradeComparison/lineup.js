@@ -39,7 +39,18 @@ export function starterGain(before, after, slots) {
   return Math.round((after.points - before.points) * 100) / 100;
 }
 
-export function findMutualSwaps(team, partner, slots) {
+function tradePackages(players, size) {
+  const groups = size === 2
+    ? players.flatMap((first, index) => players.slice(index + 1).map((second) => [first, second]))
+    : players.map((player) => [player]);
+
+  return groups.map((group) => ({
+    group,
+    remaining: players.filter((player) => !group.includes(player)),
+  }));
+}
+
+export function findMutualSwaps(team, partner, slots, outgoingSize = 1, incomingSize = 1) {
   const teamBefore = summarizeRoster(team.players, slots);
   const partnerBefore = summarizeRoster(partner.players, slots);
   if (!slots.length || teamBefore.filled !== slots.length || partnerBefore.filled !== slots.length) {
@@ -47,15 +58,14 @@ export function findMutualSwaps(team, partner, slots) {
   }
 
   const swaps = [];
-  for (const outgoing of team.players) {
-    const teamRemaining = team.players.filter((player) => player.id !== outgoing.id);
-    for (const incoming of partner.players) {
-      const teamAfter = summarizeRoster([...teamRemaining, incoming], slots);
+  const partnerPackages = tradePackages(partner.players, incomingSize);
+  for (const { group: outgoing, remaining: teamRemaining } of tradePackages(team.players, outgoingSize)) {
+    for (const { group: incoming, remaining: partnerRemaining } of partnerPackages) {
+      const teamAfter = summarizeRoster([...teamRemaining, ...incoming], slots);
       const teamGain = starterGain(teamBefore, teamAfter, slots);
       if (teamGain == null || teamGain <= 0) continue;
 
-      const partnerRemaining = partner.players.filter((player) => player.id !== incoming.id);
-      const partnerAfter = summarizeRoster([...partnerRemaining, outgoing], slots);
+      const partnerAfter = summarizeRoster([...partnerRemaining, ...outgoing], slots);
       const partnerGain = starterGain(partnerBefore, partnerAfter, slots);
       if (partnerGain == null || partnerGain <= 0) continue;
 
