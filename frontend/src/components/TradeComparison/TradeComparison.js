@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { findMutualSwaps, starterGain, summarizeRoster } from "./lineup";
+import { findLeagueTrades, starterGain, summarizeRoster } from "./lineup";
 import "./TradeComparison.css";
 
 function PlayerSelection({ team, selected, onChange }) {
@@ -31,7 +31,7 @@ function formatPoints(points) {
   return points == null ? "Unavailable" : points.toFixed(2);
 }
 
-function TradeFinder({ team, partner, slots, onPreview }) {
+function TradeFinder({ team, partners, slots, onPreview }) {
   const [result, setResult] = useState(null);
   const [format, setFormat] = useState("1:1");
   const [outgoingSize, incomingSize] = format.split(":").map(Number);
@@ -39,7 +39,7 @@ function TradeFinder({ team, partner, slots, onPreview }) {
   return (
     <section className="trade-panel trade-finder" aria-labelledby="trade-finder-heading">
       <h3 id="trade-finder-heading">Trade finder</h3>
-      <p>Find up to five trades that improve both teams’ recent starter averages, ranked by your team’s gain.</p>
+      <p>Search the league for up to five trades that improve both teams’ recent starter averages, ranked by your team’s gain.</p>
       <label className="trade-partner">
         Trade format
         <select value={format} onChange={(event) => {
@@ -52,34 +52,38 @@ function TradeFinder({ team, partner, slots, onPreview }) {
         </select>
       </label>
       <button type="button" onClick={() => {
-        setResult(findMutualSwaps(team, partner, slots, outgoingSize, incomingSize));
+        setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize));
       }}>
         Find trades
       </button>
       <div aria-live="polite">
-        {result && !result.hasCompleteLineups && (
-          <p>Both teams need a complete starting lineup with recent scoring data to find swaps.</p>
+        {result?.eligiblePartners === 0 && (
+          <p>A search needs complete scored starting lineups for your team and at least one other team.</p>
         )}
-        {result?.hasCompleteLineups && result.swaps.length === 0 && (
+        {result?.eligiblePartners > 0 && result.swaps.length === 0 && (
           <p>No trades in this format improve both starting lineups.</p>
+        )}
+        {result?.eligiblePartners > 0 && (
+          <p>Searched {result.eligiblePartners} of {partners.length} other teams using complete scored lineups.</p>
         )}
         {result?.swaps.length > 0 && (
           <ul>
-            {result.swaps.map(({ outgoing, incoming, teamGain, partnerGain }) => {
+            {result.swaps.map(({ outgoing, incoming, teamGain, partnerGain, partner }) => {
               const outgoingNames = outgoing.map((player) => player.name).join(" + ");
               const incomingNames = incoming.map((player) => player.name).join(" + ");
               const outgoingIds = outgoing.map((player) => player.id);
               const incomingIds = incoming.map((player) => player.id);
               return (
-                <li key={`${outgoingIds.join(",")}:${incomingIds.join(",")}`}>
+                <li key={`${partner.id}:${outgoingIds.join(",")}:${incomingIds.join(",")}`}>
                   <div>
-                    <strong>Send {outgoingNames} · Receive {incomingNames}</strong>
+                    <strong>{partner.name}</strong>
+                    <div>Send {outgoingNames} · Receive {incomingNames}</div>
                     <div>{team.name} +{formatPoints(teamGain)} · {partner.name} +{formatPoints(partnerGain)} points</div>
                   </div>
                   <button
                     type="button"
-                    aria-label={`Preview trade sending ${outgoingNames} for ${incomingNames}`}
-                    onClick={() => onPreview(outgoingIds, incomingIds)}
+                    aria-label={`Preview trade sending ${outgoingNames} for ${incomingNames} with ${partner.name}`}
+                    onClick={() => onPreview(partner.id, outgoingIds, incomingIds)}
                   >
                     Preview trade
                   </button>
@@ -185,6 +189,17 @@ export default function TradeComparison({ teamId }) {
   return (
     <section className="trade-comparison" aria-labelledby="trade-heading">
       <h2 id="trade-heading">Trade comparison</h2>
+      <TradeFinder
+        team={team}
+        partners={partners}
+        slots={data.slots}
+        onPreview={(id, outgoingIds, incomingIds) => {
+          setPartnerId(String(id));
+          setOutgoing(outgoingIds);
+          setIncoming(incomingIds);
+        }}
+      />
+      <h3>Compare a trade</h3>
       <label className="trade-partner">
         Trade partner
         <select
@@ -200,18 +215,6 @@ export default function TradeComparison({ teamId }) {
           ))}
         </select>
       </label>
-      {partner && (
-        <TradeFinder
-          key={partnerId}
-          team={team}
-          partner={partner}
-          slots={data.slots}
-          onPreview={(outgoingIds, incomingIds) => {
-            setOutgoing(outgoingIds);
-            setIncoming(incomingIds);
-          }}
-        />
-      )}
       {partner && (
         <div className="trade-columns">
           <PlayerSelection team={team} selected={outgoing} onChange={setOutgoing} />

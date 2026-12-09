@@ -6,7 +6,7 @@ function scorePlayer(id, name, position, slot, average) {
   return { id, name, position, eligibleSlots: [slot], average, available: true };
 }
 
-test("finds a mutual upgrade and loads it into the lineup comparison", async () => {
+test("finds and ranks deals across teams before choosing a partner", async () => {
   const originalFetch = global.fetch;
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
@@ -27,6 +27,11 @@ test("finds a mutual upgrade and loads it into the lineup comparison", async () 
         { id: 3, name: "Incomplete Team", players: [
           scorePlayer(31, "Lone Runner", "RB", 2, 7),
         ] },
+        { id: 4, name: "Second Partner", players: [
+          scorePlayer(41, "Second Partner Runner", "RB", 2, 10),
+          scorePlayer(42, "Other Starting Receiver", "WR", 4, 19),
+          scorePlayer(43, "Other Reserve Receiver", "WR", 4, 16),
+        ] },
       ],
     }),
   });
@@ -34,12 +39,17 @@ test("finds a mutual upgrade and loads it into the lineup comparison", async () 
   try {
     render(<TradeComparison teamId="1" />);
     const partner = await screen.findByRole("combobox", { name: "Trade partner" });
-    await userEvent.selectOptions(partner, "2");
+    expect(partner).toHaveValue("");
     await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
 
     const previews = screen.getAllByRole("button", { name: /preview trade/i });
-    expect(previews[0]).toHaveAccessibleName("Preview trade sending Reserve Runner for Starting Receiver");
+    expect(previews[0]).toHaveAccessibleName("Preview trade sending Reserve Runner for Starting Receiver with Trade Partner");
+    expect(screen.getByRole("button", {
+      name: "Preview trade sending Reserve Runner for Other Starting Receiver with Second Partner",
+    })).toBeInTheDocument();
+    expect(screen.getByText(/searched 2 of 3 other teams/i)).toBeInTheDocument();
     await userEvent.click(previews[0]);
+    expect(partner).toHaveValue("2");
 
     expect(screen.getByRole("checkbox", { name: /reserve runner/i })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: /starting receiver/i })).toBeChecked();
@@ -51,7 +61,7 @@ test("finds a mutual upgrade and loads it into the lineup comparison", async () 
     expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
     await userEvent.click(screen.getByRole("button", {
-      name: "Preview trade sending Reserve Runner + Low-scoring Receiver for Starting Receiver",
+      name: "Preview trade sending Reserve Runner + Low-scoring Receiver for Starting Receiver with Trade Partner",
     }));
     expect(screen.getByRole("checkbox", { name: /low-scoring receiver/i })).toBeChecked();
     expect(screen.getByText(/trade partner gains 1 roster player/i)).toBeInTheDocument();
@@ -59,7 +69,7 @@ test("finds a mutual upgrade and loads it into the lineup comparison", async () 
     await userEvent.selectOptions(format, "1:2");
     await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
     await userEvent.click(screen.getByRole("button", {
-      name: "Preview trade sending Reserve Runner for Low-scoring Runner + Starting Receiver",
+      name: "Preview trade sending Reserve Runner for Low-scoring Runner + Starting Receiver with Trade Partner",
     }));
     expect(screen.getByRole("checkbox", { name: /low-scoring runner/i })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: /starting receiver/i })).toBeChecked();
@@ -67,9 +77,9 @@ test("finds a mutual upgrade and loads it into the lineup comparison", async () 
     expect(screen.getByText(/my team gains 1 roster player/i)).toBeInTheDocument();
 
     await userEvent.selectOptions(partner, "3");
-    expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
-    expect(screen.getByText(/both teams need a complete starting lineup/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", {
+      name: "Preview trade sending Reserve Runner for Low-scoring Runner + Starting Receiver with Trade Partner",
+    })).toBeInTheDocument();
   } finally {
     global.fetch = originalFetch;
   }

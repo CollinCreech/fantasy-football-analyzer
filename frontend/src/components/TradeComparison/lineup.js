@@ -76,3 +76,17 @@ export function findMutualSwaps(team, partner, slots, outgoingSize = 1, incoming
   swaps.sort((left, right) => right.teamGain - left.teamGain || right.partnerGain - left.partnerGain);
   return { swaps: swaps.slice(0, 5), hasCompleteLineups: true };
 }
+
+export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSize) {
+  const swaps = [];
+  let eligiblePartners = 0;
+  for (const partner of partners) {
+    const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize);
+    if (!result.hasCompleteLineups) continue;
+    eligiblePartners++;
+    swaps.push(...result.swaps.map((swap) => ({ ...swap, partner })));
+  }
+
+  swaps.sort((left, right) => right.teamGain - left.teamGain || right.partnerGain - left.partnerGain);
+  return { swaps: swaps.slice(0, 5), eligiblePartners };
+}
