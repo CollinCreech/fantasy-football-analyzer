@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { findLeagueTrades, starterGain, summarizeRoster } from "./lineup";
 import "./TradeComparison.css";
 
@@ -37,26 +37,30 @@ function TradeFinder({ team, partners, slots, onPreview }) {
   const [outgoingSize, incomingSize] = format.split(":").map(Number);
 
   return (
-    <section className="trade-panel trade-finder" aria-labelledby="trade-finder-heading">
-      <h3 id="trade-finder-heading">Trade finder</h3>
-      <p>Search the league for up to five trades that improve both teams’ recent starter averages, ranked by your team’s gain.</p>
-      <label className="trade-partner">
-        Trade format
-        <select value={format} onChange={(event) => {
-          setFormat(event.target.value);
-          setResult(null);
-        }}>
-          <option value="1:1">Send 1, receive 1</option>
-          <option value="2:1">Send 2, receive 1</option>
-          <option value="1:2">Send 1, receive 2</option>
-        </select>
-      </label>
-      <button type="button" onClick={() => {
-        setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize));
-      }}>
-        Find trades
-      </button>
-      <div aria-live="polite">
+    <section className="trade-finder" aria-labelledby="trade-finder-heading">
+      <div className="trade-finder-header">
+        <h3 id="trade-finder-heading">Trade finder</h3>
+        <p>Search the league for up to five trades that improve both teams’ recent starter averages, ranked by your team’s gain.</p>
+        <div className="trade-controls">
+          <label className="trade-partner">
+            Trade format
+            <select value={format} onChange={(event) => {
+              setFormat(event.target.value);
+              setResult(null);
+            }}>
+              <option value="1:1">Send 1, receive 1</option>
+              <option value="2:1">Send 2, receive 1</option>
+              <option value="1:2">Send 1, receive 2</option>
+            </select>
+          </label>
+          <button type="button" onClick={() => {
+            setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize));
+          }}>
+            Find trades
+          </button>
+        </div>
+      </div>
+      <div className="trade-results" aria-live="polite">
         {result?.eligiblePartners === 0 && (
           <p>A search needs complete scored starting lineups for your team and at least one other team.</p>
         )}
@@ -75,18 +79,24 @@ function TradeFinder({ team, partners, slots, onPreview }) {
               const incomingIds = incoming.map((player) => player.id);
               return (
                 <li key={`${partner.id}:${outgoingIds.join(",")}:${incomingIds.join(",")}`}>
-                  <div>
-                    <strong>{partner.name}</strong>
-                    <div>Send {outgoingNames} · Receive {incomingNames}</div>
-                    <div>{team.name} +{formatPoints(teamGain)} · {partner.name} +{formatPoints(partnerGain)} points</div>
+                  <h4>{partner.name}</h4>
+                  <dl className="trade-offer-players">
+                    <div><dt>Send</dt><dd>{outgoingNames}</dd></div>
+                    <div><dt>Receive</dt><dd>{incomingNames}</dd></div>
+                  </dl>
+                  <div className="trade-offer-footer">
+                    <dl className="trade-offer-gains">
+                      <div><dt>{team.name}</dt><dd>+{formatPoints(teamGain)} pts</dd></div>
+                      <div><dt>{partner.name}</dt><dd>+{formatPoints(partnerGain)} pts</dd></div>
+                    </dl>
+                    <button
+                      type="button"
+                      aria-label={`Preview trade sending ${outgoingNames} for ${incomingNames} with ${partner.name}`}
+                      onClick={() => onPreview(partner.id, outgoingIds, incomingIds)}
+                    >
+                      Preview trade
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    aria-label={`Preview trade sending ${outgoingNames} for ${incomingNames} with ${partner.name}`}
-                    onClick={() => onPreview(partner.id, outgoingIds, incomingIds)}
-                  >
-                    Preview trade
-                  </button>
                 </li>
               );
             })}
@@ -156,6 +166,7 @@ export default function TradeComparison({ teamId }) {
   const [partnerId, setPartnerId] = useState("");
   const [outgoing, setOutgoing] = useState([]);
   const [incoming, setIncoming] = useState([]);
+  const comparisonHeading = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -197,67 +208,70 @@ export default function TradeComparison({ teamId }) {
           setPartnerId(String(id));
           setOutgoing(outgoingIds);
           setIncoming(incomingIds);
+          comparisonHeading.current.focus();
         }}
       />
-      <h3>Compare a trade</h3>
-      <label className="trade-partner">
-        Trade partner
-        <select
-          value={partnerId}
-          onChange={(event) => {
-            setPartnerId(event.target.value);
-            setIncoming([]);
-          }}
-        >
-          <option value="">Select a team</option>
-          {partners.map((candidate) => (
-            <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
-          ))}
-        </select>
-      </label>
-      {partner && (
-        <div className="trade-columns">
-          <PlayerSelection team={team} selected={outgoing} onChange={setOutgoing} />
-          <PlayerSelection team={partner} selected={incoming} onChange={setIncoming} />
-        </div>
-      )}
-      {partner && !canCompare && <p>Select at least one player from each team.</p>}
-      {canCompare && (
-        <>
-          {weeks.length > 0 ? (
-            <p>
-              Starter points use eligible players’ averages from{" "}
-              {weeks.length === 1 ? `Week ${weeks[0]}` : `Weeks ${weeks[0]}–${weeks[weeks.length - 1]}`}.
-              A dash marks a slot without an eligible player with recent scoring data.
-            </p>
-          ) : <p>Starter points are unavailable before the first completed week.</p>}
-          {outgoing.length !== incoming.length && (
-            <p>
-              {incoming.length > outgoing.length ? team.name : partner.name} gains{" "}
-              {Math.abs(incoming.length - outgoing.length)} roster{" "}
-              {Math.abs(incoming.length - outgoing.length) === 1 ? "player" : "players"} and may need to free up space.
-            </p>
-          )}
+      <section className="trade-workspace" aria-labelledby="trade-workspace-heading">
+        <h3 id="trade-workspace-heading" ref={comparisonHeading} tabIndex={-1}>Compare a trade</h3>
+        <label className="trade-partner">
+          Trade partner
+          <select
+            value={partnerId}
+            onChange={(event) => {
+              setPartnerId(event.target.value);
+              setIncoming([]);
+            }}
+          >
+            <option value="">Select a team</option>
+            {partners.map((candidate) => (
+              <option key={candidate.id} value={candidate.id}>{candidate.name}</option>
+            ))}
+          </select>
+        </label>
+        {partner && (
           <div className="trade-columns">
-            <TradeImpact
-              team={team}
-              afterPlayers={[
-                ...team.players.filter((player) => !outgoing.includes(player.id)),
-                ...partner.players.filter((player) => incoming.includes(player.id)),
-              ]}
-              slots={data.slots}
-            />
-            <TradeImpact
-              team={partner}
-              afterPlayers={[
-                ...partner.players.filter((player) => !incoming.includes(player.id)),
-                ...team.players.filter((player) => outgoing.includes(player.id)),
-              ]}
-              slots={data.slots}
-            />
+            <PlayerSelection team={team} selected={outgoing} onChange={setOutgoing} />
+            <PlayerSelection team={partner} selected={incoming} onChange={setIncoming} />
           </div>
-        </>
-      )}
+        )}
+        {partner && !canCompare && <p>Select at least one player from each team.</p>}
+        {canCompare && (
+          <>
+            {weeks.length > 0 ? (
+              <p>
+                Starter points use eligible players’ averages from{" "}
+                {weeks.length === 1 ? `Week ${weeks[0]}` : `Weeks ${weeks[0]}–${weeks[weeks.length - 1]}`}.
+                A dash marks a slot without an eligible player with recent scoring data.
+              </p>
+            ) : <p>Starter points are unavailable before the first completed week.</p>}
+            {outgoing.length !== incoming.length && (
+              <p>
+                {incoming.length > outgoing.length ? team.name : partner.name} gains{" "}
+                {Math.abs(incoming.length - outgoing.length)} roster{" "}
+                {Math.abs(incoming.length - outgoing.length) === 1 ? "player" : "players"} and may need to free up space.
+              </p>
+            )}
+            <div className="trade-columns">
+              <TradeImpact
+                team={team}
+                afterPlayers={[
+                  ...team.players.filter((player) => !outgoing.includes(player.id)),
+                  ...partner.players.filter((player) => incoming.includes(player.id)),
+                ]}
+                slots={data.slots}
+              />
+              <TradeImpact
+                team={partner}
+                afterPlayers={[
+                  ...partner.players.filter((player) => !incoming.includes(player.id)),
+                  ...team.players.filter((player) => outgoing.includes(player.id)),
+                ]}
+                slots={data.slots}
+              />
+            </div>
+          </>
+        )}
+      </section>
     </section>
   );
 }
