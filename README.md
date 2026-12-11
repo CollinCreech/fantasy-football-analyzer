@@ -11,6 +11,7 @@ A React and FastAPI dashboard for viewing private ESPN fantasy football league r
 - Rank free agents and waiver players by recent fantasy points, filter by position, and compare them with your roster.
 - See eligible start/sit swaps based on recent fantasy scoring.
 - Compare how a hypothetical trade affects both teams’ starting lineups and roster depth.
+- Find one-for-one and two-for-one trades across the league and preview their lineup impact.
 - Display current-week actual fantasy points and a projection based on the previous three weeks, alongside ESPN’s projection when available.
 - Review up to six completed weeks of fantasy scoring and a three-week rolling average.
 - Open a player card for up to five recent games from [nflverse](https://nflverse.com/),
@@ -122,8 +123,13 @@ For hosted deployments, set the build context to the repository root and the Doc
 
 ## Release versions
 
-The current release is **0.2.0**, which includes weekly matchups, NFL game logs,
-waiver rankings, start/sit suggestions, and trade comparison.
+### 1.0.0
+
+- League-wide Trade Finder ranks one-for-one and two-for-one offers by recent starter scoring gains.
+- Trade previews show both teams’ lineup and roster depth changes. One-QB leagues get a positional check for one-for-one QB–RB offers.
+- The redesigned dashboard brings together rosters, matchups, waivers, start/sit suggestions, trades, and standings in a responsive layout.
+- Run with a private ESPN league or sample data in demo mode.
+
 The app version lives in `frontend/package.json`. Use a minor bump for a
 feature release and a patch bump for fixes. To update the package and lockfile
 together, run `npm --prefix frontend version minor --no-git-tag-version`
@@ -132,8 +138,8 @@ or replace `minor` with `patch`.
 Build and run the versioned Docker demo from the project root:
 
 ```bash
-docker build -t fantasy-football-analyzer:0.2.0 .
-docker run --rm -e DEMO_MODE=true -p 8000:10000 fantasy-football-analyzer:0.2.0
+docker build -t fantasy-football-analyzer:1.0.0 .
+docker run --rm -e DEMO_MODE=true -p 127.0.0.1:8080:10000 fantasy-football-analyzer:1.0.0
 ```
 
-Tag the release commit manually as `v0.2.0` after committing the changes.
+Open http://localhost:8080. Tag the release commit as `v1.0.0`.
