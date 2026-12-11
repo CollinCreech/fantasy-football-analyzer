@@ -50,7 +50,7 @@ function tradePackages(players, size) {
   }));
 }
 
-export function findMutualSwaps(team, partner, slots, outgoingSize = 1, incomingSize = 1) {
+function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck) {
   const teamBefore = summarizeRoster(team.players, slots);
   const partnerBefore = summarizeRoster(partner.players, slots);
   if (!slots.length || teamBefore.filled !== slots.length || partnerBefore.filled !== slots.length) {
@@ -61,6 +61,8 @@ export function findMutualSwaps(team, partner, slots, outgoingSize = 1, incoming
   const partnerPackages = tradePackages(partner.players, incomingSize);
   for (const { group: outgoing, remaining: teamRemaining } of tradePackages(team.players, outgoingSize)) {
     for (const { group: incoming, remaining: partnerRemaining } of partnerPackages) {
+      if (!passesPositionCheck(outgoing, incoming)) continue;
+
       const teamAfter = summarizeRoster([...teamRemaining, ...incoming], slots);
       const teamGain = starterGain(teamBefore, teamAfter, slots);
       if (teamGain == null || teamGain <= 0) continue;
@@ -77,11 +79,39 @@ export function findMutualSwaps(team, partner, slots, outgoingSize = 1, incoming
   return { swaps: swaps.slice(0, 5), hasCompleteLineups: true };
 }
 
+function oneQbTradeCheck(teams, slots, outgoingSize, incomingSize) {
+  const canStartQb = new Set([0, 7]); // ESPN QB and superflex slots.
+  if (outgoingSize !== 1 || incomingSize !== 1 ||
+      slots.filter(({ id }) => canStartQb.has(id)).length !== 1) {
+    return () => true;
+  }
+
+  const players = teams.flatMap((team) => team.players)
+    .filter((player) => player.available && player.average != null);
+  const rankedScores = (position) => players
+    .filter((player) => player.position === position)
+    .map((player) => player.average)
+    .sort((left, right) => right - left);
+  const qbScores = rankedScores("QB");
+  const rbScores = rankedScores("RB");
+  if (qbScores.length < teams.length || rbScores.length < teams.length) return () => true;
+
+  const topHalfQbScore = qbScores[Math.ceil(teams.length / 2) - 1];
+  const topRbScore = rbScores[teams.length - 1];
+  return ([outgoing], [incoming]) => {
+    const [qb, rb] = outgoing.position === "QB" ? [outgoing, incoming] : [incoming, outgoing];
+    return qb.position !== "QB" || rb.position !== "RB" || !rb.available ||
+      rb.average == null || rb.average < topRbScore ||
+      (qb.available && qb.average != null && qb.average >= topHalfQbScore);
+  };
+}
+
 export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSize) {
   const swaps = [];
+  const passesPositionCheck = oneQbTradeCheck([team, ...partners], slots, outgoingSize, incomingSize);
   let eligiblePartners = 0;
   for (const partner of partners) {
-    const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize);
+    const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck);
     if (!result.hasCompleteLineups) continue;
     eligiblePartners++;
     swaps.push(...result.swaps.map((swap) => ({ ...swap, partner })));

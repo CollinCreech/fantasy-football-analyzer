@@ -65,7 +65,7 @@ function TradeFinder({ team, partners, slots, onPreview }) {
           <p>A search needs complete scored starting lineups for your team and at least one other team.</p>
         )}
         {result?.eligiblePartners > 0 && result.swaps.length === 0 && (
-          <p>No trades in this format improve both starting lineups.</p>
+          <p>No recommendations in this format. Offers must improve both lineups and pass any applicable position checks.</p>
         )}
         {result?.eligiblePartners > 0 && (
           <p>Searched {result.eligiblePartners} of {partners.length} other teams using complete scored lineups.</p>
