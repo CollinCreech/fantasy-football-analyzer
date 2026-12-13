@@ -36,13 +36,14 @@ function TradeFinder({ team, partners, slots, onPreview }) {
   const [format, setFormat] = useState("1:1");
   const [sendId, setSendId] = useState("");
   const [receiveId, setReceiveId] = useState("");
+  const [rankBy, setRankBy] = useState("mine");
   const [outgoingSize, incomingSize] = format.split(":").map(Number);
 
   return (
     <section className="trade-finder" aria-labelledby="trade-finder-heading">
       <div className="trade-finder-header">
         <h3 id="trade-finder-heading">Trade finder</h3>
-        <p>Search the league for up to five trades that improve both teams’ recent starter averages, ranked by your team’s gain.</p>
+        <p>Search the league for up to five trades that improve both teams’ recent starter averages.</p>
         <div className="trade-controls">
           <label className="trade-partner">
             Trade format
@@ -83,15 +84,27 @@ function TradeFinder({ team, partners, slots, onPreview }) {
               ))}
             </select>
           </label>
+          <label className="trade-partner">
+            Rank by
+            <select value={rankBy} onChange={(event) => {
+              setRankBy(event.target.value);
+              setResult(null);
+            }}>
+              <option value="mine">Biggest gain for my team</option>
+              <option value="both">Strongest gain for both teams</option>
+            </select>
+          </label>
           <button type="button" onClick={() => {
             setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, {
               sendId: sendId || null,
               receiveId: receiveId || null,
+              rankBy,
             }));
           }}>
             Find trades
           </button>
         </div>
+        {rankBy === "both" && <p className="trade-ranking-help">Offers rank higher when the team gaining fewer points still gets a bigger upgrade.</p>}
       </div>
       <div className="trade-results" aria-live="polite">
         {result?.eligiblePartners === 0 && (

@@ -78,8 +78,7 @@ function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passe
     }
   }
 
-  swaps.sort((left, right) => right.teamGain - left.teamGain || right.partnerGain - left.partnerGain);
-  return { swaps: swaps.slice(0, 5), hasCompleteLineups: true };
+  return { swaps, hasCompleteLineups: true };
 }
 
 function oneQbTradeCheck(teams, slots, outgoingSize, incomingSize) {
@@ -109,17 +108,22 @@ function oneQbTradeCheck(teams, slots, outgoingSize, incomingSize) {
   };
 }
 
-export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, targets = {}) {
+export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, options = {}) {
   const swaps = [];
   const passesPositionCheck = oneQbTradeCheck([team, ...partners], slots, outgoingSize, incomingSize);
   let eligiblePartners = 0;
   for (const partner of partners) {
-    const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck, targets);
+    const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck, options);
     if (!result.hasCompleteLineups) continue;
     eligiblePartners++;
     swaps.push(...result.swaps.map((swap) => ({ ...swap, partner })));
   }
 
-  swaps.sort((left, right) => right.teamGain - left.teamGain || right.partnerGain - left.partnerGain);
+  swaps.sort((left, right) => {
+    const smallerGainDifference = options.rankBy === "both"
+      ? Math.min(right.teamGain, right.partnerGain) - Math.min(left.teamGain, left.partnerGain)
+      : 0;
+    return smallerGainDifference || right.teamGain - left.teamGain || right.partnerGain - left.partnerGain;
+  });
   return { swaps: swaps.slice(0, 5), eligiblePartners };
 }

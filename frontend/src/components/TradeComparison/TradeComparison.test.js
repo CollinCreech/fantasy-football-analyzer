@@ -56,6 +56,14 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     expect(screen.getByText("28.00 → 41.00 (+13.00)")).toBeInTheDocument();
     expect(screen.getByText("30.00 → 32.00 (+2.00)")).toBeInTheDocument();
 
+    const ranking = screen.getByRole("combobox", { name: "Rank by" });
+    await userEvent.selectOptions(ranking, "both");
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    expect(screen.getAllByRole("button", { name: /preview trade/i })[0]).toHaveAccessibleName(
+      "Preview trade sending Starting Runner for Starting Receiver with Trade Partner",
+    );
+    await userEvent.selectOptions(ranking, "mine");
+
     const format = screen.getByRole("combobox", { name: "Trade format" });
     await userEvent.selectOptions(format, "2:1");
     expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
