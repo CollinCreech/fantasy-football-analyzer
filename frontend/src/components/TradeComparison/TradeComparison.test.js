@@ -80,6 +80,23 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     expect(screen.getByRole("button", {
       name: "Preview trade sending Reserve Runner for Low-scoring Runner + Starting Receiver with Trade Partner",
     })).toBeInTheDocument();
+
+    await userEvent.selectOptions(format, "2:1");
+    const send = screen.getByRole("combobox", { name: "Send player" });
+    const receive = screen.getByRole("combobox", { name: "Receive player" });
+    await userEvent.selectOptions(send, "12");
+    await userEvent.selectOptions(receive, "43");
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    const matches = screen.getAllByRole("button", { name: /preview trade/i });
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toHaveAccessibleName(
+      "Preview trade sending Reserve Runner + Low-scoring Receiver for Other Reserve Receiver with Second Partner",
+    );
+
+    await userEvent.selectOptions(receive, "31");
+    expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    expect(screen.getByText(/no recommendations match this search/i)).toBeInTheDocument();
   } finally {
     global.fetch = originalFetch;
   }

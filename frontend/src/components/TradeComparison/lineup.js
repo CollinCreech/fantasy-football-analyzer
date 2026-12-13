@@ -39,18 +39,20 @@ export function starterGain(before, after, slots) {
   return Math.round((after.points - before.points) * 100) / 100;
 }
 
-function tradePackages(players, size) {
+function tradePackages(players, size, requiredId) {
   const groups = size === 2
     ? players.flatMap((first, index) => players.slice(index + 1).map((second) => [first, second]))
     : players.map((player) => [player]);
 
-  return groups.map((group) => ({
-    group,
-    remaining: players.filter((player) => !group.includes(player)),
-  }));
+  return groups
+    .filter((group) => requiredId == null || group.some((player) => String(player.id) === String(requiredId)))
+    .map((group) => ({
+      group,
+      remaining: players.filter((player) => !group.includes(player)),
+    }));
 }
 
-function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck) {
+function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck, targets) {
   const teamBefore = summarizeRoster(team.players, slots);
   const partnerBefore = summarizeRoster(partner.players, slots);
   if (!slots.length || teamBefore.filled !== slots.length || partnerBefore.filled !== slots.length) {
@@ -58,8 +60,9 @@ function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passe
   }
 
   const swaps = [];
-  const partnerPackages = tradePackages(partner.players, incomingSize);
-  for (const { group: outgoing, remaining: teamRemaining } of tradePackages(team.players, outgoingSize)) {
+  const partnerPackages = tradePackages(partner.players, incomingSize, targets.receiveId);
+  const teamPackages = tradePackages(team.players, outgoingSize, targets.sendId);
+  for (const { group: outgoing, remaining: teamRemaining } of teamPackages) {
     for (const { group: incoming, remaining: partnerRemaining } of partnerPackages) {
       if (!passesPositionCheck(outgoing, incoming)) continue;
 
@@ -106,12 +109,12 @@ function oneQbTradeCheck(teams, slots, outgoingSize, incomingSize) {
   };
 }
 
-export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSize) {
+export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, targets = {}) {
   const swaps = [];
   const passesPositionCheck = oneQbTradeCheck([team, ...partners], slots, outgoingSize, incomingSize);
   let eligiblePartners = 0;
   for (const partner of partners) {
-    const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck);
+    const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck, targets);
     if (!result.hasCompleteLineups) continue;
     eligiblePartners++;
     swaps.push(...result.swaps.map((swap) => ({ ...swap, partner })));

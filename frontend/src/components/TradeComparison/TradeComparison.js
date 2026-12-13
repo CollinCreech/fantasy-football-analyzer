@@ -34,6 +34,8 @@ function formatPoints(points) {
 function TradeFinder({ team, partners, slots, onPreview }) {
   const [result, setResult] = useState(null);
   const [format, setFormat] = useState("1:1");
+  const [sendId, setSendId] = useState("");
+  const [receiveId, setReceiveId] = useState("");
   const [outgoingSize, incomingSize] = format.split(":").map(Number);
 
   return (
@@ -53,8 +55,39 @@ function TradeFinder({ team, partners, slots, onPreview }) {
               <option value="1:2">Send 1, receive 2</option>
             </select>
           </label>
+          <label className="trade-partner">
+            Send player
+            <select value={sendId} onChange={(event) => {
+              setSendId(event.target.value);
+              setResult(null);
+            }}>
+              <option value="">Anyone on my roster</option>
+              {team.players.map((player) => (
+                <option key={player.id} value={player.id}>{player.name} · {player.position}</option>
+              ))}
+            </select>
+          </label>
+          <label className="trade-partner">
+            Receive player
+            <select value={receiveId} onChange={(event) => {
+              setReceiveId(event.target.value);
+              setResult(null);
+            }}>
+              <option value="">Anyone in the league</option>
+              {partners.map((partner) => (
+                <optgroup key={partner.id} label={partner.name}>
+                  {partner.players.map((player) => (
+                    <option key={player.id} value={player.id}>{player.name} · {player.position}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
           <button type="button" onClick={() => {
-            setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize));
+            setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, {
+              sendId: sendId || null,
+              receiveId: receiveId || null,
+            }));
           }}>
             Find trades
           </button>
@@ -65,7 +98,7 @@ function TradeFinder({ team, partners, slots, onPreview }) {
           <p>A search needs complete scored starting lineups for your team and at least one other team.</p>
         )}
         {result?.eligiblePartners > 0 && result.swaps.length === 0 && (
-          <p>No recommendations in this format. Offers must improve both lineups and pass any applicable position checks.</p>
+          <p>No recommendations match this search. Offers must improve both lineups and pass any applicable position checks.</p>
         )}
         {result?.eligiblePartners > 0 && (
           <p>Searched {result.eligiblePartners} of {partners.length} other teams using complete scored lineups.</p>

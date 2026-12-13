@@ -52,6 +52,16 @@
   gap: 12px;
 }
 
+.trade-controls .trade-partner {
+  flex: 1 1 180px;
+  max-width: 250px;
+  min-width: 0;
+}
+
+.trade-controls select {
+  width: 100%;
+}
+
 .trade-partner {
   display: grid;
   gap: 6px;
