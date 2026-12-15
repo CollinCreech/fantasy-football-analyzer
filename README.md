@@ -1,145 +1,85 @@
 # Fantasy Football Analyzer
 
-A React and FastAPI dashboard for viewing private ESPN fantasy football league rosters and current-week scores.
+**[Try the live demo](https://fantasy-football-analyzer-dp5l.onrender.com/)** · Sample league data, no sign-in required.
+
+A React and FastAPI dashboard for managing an ESPN fantasy football team. Find trades across your league, preview how an offer affects both lineups, and compare your roster with available players. Use your private ESPN league or try the app with sample data.
 
 ## Features
 
-- Select a league team and view its roster.
-- Browse league standings by playoff seed, points for, or points against.
-- Search players and filter by position.
-- Compare both teams’ lineups, scores, and score margin in the current weekly matchup.
-- Rank free agents and waiver players by recent fantasy points, filter by position, and compare them with your roster.
-- See eligible start/sit swaps based on recent fantasy scoring.
-- Compare how a hypothetical trade affects both teams’ starting lineups and roster depth.
-- Find one-for-one and two-for-one trades across the league and preview their lineup impact.
-- Display current-week actual fantasy points and a projection based on the previous three weeks, alongside ESPN’s projection when available.
-- Review up to six completed weeks of fantasy scoring and a three-week rolling average.
-- Open a player card for up to five recent games from [nflverse](https://nflverse.com/),
-  with position-specific NFL stats for quarterbacks, running backs, receivers, tight ends, and kickers.
-- Protect access with app login credentials and keep ESPN cookies on the backend.
+- **Trade Finder** searches for one-for-one and two-for-one deals across the league. Filter by players you want to send or receive, rank offers by your team’s gain or by the gain for both teams, and preview changes to each starting lineup and roster depth.
+- **Roster and player cards** show current-week scores, recent scoring history, projections, and NFL game logs from [nflverse](https://nflverse.com/).
+- **Lineup and waiver tools** suggest eligible start/sit swaps, rank available players by recent fantasy scoring, and compare waiver targets with your roster.
+- **Matchups and standings** show weekly lineups, scores, and margins, plus league rankings by playoff seed, points for, or points against.
 
+## Run with Docker
 
-## Project layout
+From the repository root, build the image:
 
-```text
-.github/workflows/  Automated frontend and backend checks
-frontend/          React application
-backend/           FastAPI application, configuration template, and tests
-Dockerfile         Combined frontend/backend production image
+```bash
+docker build -t fantasy-football-analyzer .
 ```
 
-## Local setup
+### Demo mode
 
-Use Python 3.12 and Node.js 22. Run these commands from the repository root.
+Explore fictional teams and fantasy scores without an ESPN account. Player game logs use public 2025 NFL stats.
+
+```bash
+docker run --rm -e DEMO_MODE=true \
+  -p 127.0.0.1:8080:10000 fantasy-football-analyzer
+```
+
+### Private ESPN league
+
+Copy `backend/.env.example` to `backend/.env` if you don't already have one. Set `DEMO_MODE=false` and configure your app login, ESPN league ID, season, and cookies. Keep `backend/.env` out of Git. See the [backend configuration guide](backend/README.md) for details.
+
+```bash
+docker run --rm --env-file backend/.env \
+  -p 127.0.0.1:8080:10000 fantasy-football-analyzer
+```
+
+Open [localhost:8080](http://localhost:8080) after starting either container. In private league mode, sign in with the app credentials you configured.
+
+For a hosted deployment, build from the repository root using the included `Dockerfile`, supply environment variables through your hosting service, and use HTTPS. The container listens on `PORT`, which defaults to `10000`.
+
+## Local development
+
+Use Python 3.12 and Node.js 22. Run the following commands from the repository root.
 
 ```bash
 python3 -m venv backend/.venv
 source backend/.venv/bin/activate
 python -m pip install -r backend/requirements-dev.txt
-cp backend/.env.example backend/.env
 ```
 
-On Windows PowerShell, activate with `./backend/.venv/Scripts/Activate.ps1` and copy the template using `Copy-Item backend/.env.example backend/.env`.
+On Windows PowerShell, activate the environment with `./backend/.venv/Scripts/Activate.ps1`.
 
-Fill in `backend/.env` with your app login, league ID, season, and ESPN cookies.
-See [backend configuration](backend/README.md) for cookie setup. Never commit real credentials.
-
-Start the backend:
+Create `backend/.env` as described above, or set `DEMO_MODE=true` in that file to use sample data. Start the backend:
 
 ```bash
 python -m uvicorn main:app --app-dir backend --reload
 ```
 
-In a second terminal:
+In a second terminal, start the frontend:
 
 ```bash
-cd frontend
-npm ci
-npm start
+npm --prefix frontend ci
+npm --prefix frontend start
 ```
 
-Open http://localhost:3000. The frontend proxies API requests to port 8000.
-API documentation is available at http://localhost:8000/docs. Sign in with your configured app credentials.
-
-## Demo mode
-
-To explore fictional teams and scores without ESPN credentials, set this
-in `backend/.env` and restart the backend:
-
-```dotenv
-DEMO_MODE=true
-```
-
-Start the backend and frontend using the local setup instructions.
-Demo mode allows access without app login and never contacts ESPN,
-even when ESPN credentials are configured. Demo teams and fantasy scores
-are fictional. Player game logs use public 2025 NFL stats from nflverse.
-
-For a public Docker demo:
-
-```bash
-docker build -t fantasy-football-analyzer .
-docker run --rm -e DEMO_MODE=true -p 8000:10000 fantasy-football-analyzer
-```
-
-Open http://localhost:8000.
-
-To return to your private league, set `DEMO_MODE=false`, configure app
-login and ESPN credentials, and restart the backend.
+Open the [dashboard](http://localhost:3000) or the [API documentation](http://localhost:8000/docs). The frontend proxies API requests to port `8000`.
 
 ## Tests and build
 
-Backend, from the repository root with the virtual environment activated:
+From the repository root, with the Python virtual environment active:
 
 ```bash
-cd backend
-python -m unittest discover -v
+python -m unittest discover -s backend -v
+npm --prefix frontend test -- --watchAll=false --runInBand
+npm --prefix frontend run build
 ```
 
-Frontend, in a separate terminal from the repository root:
+GitHub Actions runs these checks on pushes and pull requests. The React app lives in `frontend/`, the FastAPI app lives in `backend/`, and the production Docker image serves both.
 
-```bash
-cd frontend
-npm test -- --watchAll=false --runInBand
-npm run build
-```
+## Release
 
-GitHub Actions runs backend tests, frontend tests, and the frontend build on pushes and pull requests.
-
-## Docker
-
-From the repository root:
-
-```bash
-docker build -t fantasy-football-analyzer .
-docker run --rm --env-file backend/.env -p 8000:10000 fantasy-football-analyzer
-```
-
-Open http://localhost:8000. The container serves both the built frontend and API.
-Credentials are supplied at runtime; environment files are excluded from the image.
-
-For hosted deployments, set the build context to the repository root and the Dockerfile path to `Dockerfile`. Configure the same environment variables through your hosting service and use HTTPS. The container listens on `PORT`, defaulting to 10000.
-
-
-## Release versions
-
-### 1.0.0
-
-- League-wide Trade Finder ranks one-for-one and two-for-one offers by recent starter scoring gains.
-- Trade previews show both teams’ lineup and roster depth changes. One-QB leagues get a positional check for one-for-one QB–RB offers.
-- The redesigned dashboard brings together rosters, matchups, waivers, start/sit suggestions, trades, and standings in a responsive layout.
-- Run with a private ESPN league or sample data in demo mode.
-
-The app version lives in `frontend/package.json`. Use a minor bump for a
-feature release and a patch bump for fixes. To update the package and lockfile
-together, run `npm --prefix frontend version minor --no-git-tag-version`
-or replace `minor` with `patch`.
-
-Build and run the versioned Docker demo from the project root:
-
-```bash
-docker build -t fantasy-football-analyzer:1.0.0 .
-docker run --rm -e DEMO_MODE=true -p 127.0.0.1:8080:10000 fantasy-football-analyzer:1.0.0
-```
-
-Open http://localhost:8080. Tag the release commit as `v1.0.0`.
+[Version 1.0.0](https://github.com/CollinCreech/fantasy-football-analyzer/tree/v1.0.0) includes league-wide trade discovery, before-and-after lineup previews, and the redesigned dashboard. The app version is tracked in `frontend/package.json`.
