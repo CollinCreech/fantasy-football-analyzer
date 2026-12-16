@@ -36,8 +36,13 @@ function TradeFinder({ team, partners, slots, onPreview }) {
   const [format, setFormat] = useState("1:1");
   const [sendId, setSendId] = useState("");
   const [receiveId, setReceiveId] = useState("");
+  const [receivePosition, setReceivePosition] = useState("");
+  const [minimumGain, setMinimumGain] = useState("");
   const [rankBy, setRankBy] = useState("mine");
   const [outgoingSize, incomingSize] = format.split(":").map(Number);
+  const receivePositions = [...new Set(partners.flatMap(({ players }) =>
+    players.map(({ position }) => position).filter(Boolean)
+  ))].sort();
 
   return (
     <section className="trade-finder" aria-labelledby="trade-finder-heading">
@@ -85,6 +90,30 @@ function TradeFinder({ team, partners, slots, onPreview }) {
             </select>
           </label>
           <label className="trade-partner">
+            Include position in return
+            <select value={receivePosition} onChange={(event) => {
+              setReceivePosition(event.target.value);
+              setResult(null);
+            }}>
+              <option value="">Any position</option>
+              {receivePositions.map((position) => (
+                <option key={position} value={position}>{position}</option>
+              ))}
+            </select>
+          </label>
+          <label className="trade-partner">
+            Minimum gain per team
+            <select value={minimumGain} onChange={(event) => {
+              setMinimumGain(event.target.value);
+              setResult(null);
+            }}>
+              <option value="">Any improvement</option>
+              {[1, 2, 3, 5].map((points) => (
+                <option key={points} value={points}>+{points} {points === 1 ? "point" : "points"}</option>
+              ))}
+            </select>
+          </label>
+          <label className="trade-partner">
             Rank by
             <select value={rankBy} onChange={(event) => {
               setRankBy(event.target.value);
@@ -98,6 +127,8 @@ function TradeFinder({ team, partners, slots, onPreview }) {
             setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, {
               sendId: sendId || null,
               receiveId: receiveId || null,
+              receivePosition,
+              minimumGain: minimumGain ? Number(minimumGain) : undefined,
               rankBy,
             }));
           }}>

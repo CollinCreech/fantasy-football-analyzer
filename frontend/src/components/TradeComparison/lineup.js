@@ -39,20 +39,21 @@ export function starterGain(before, after, slots) {
   return Math.round((after.points - before.points) * 100) / 100;
 }
 
-function tradePackages(players, size, requiredId) {
+function tradePackages(players, size, requiredId, requiredPosition) {
   const groups = size === 2
     ? players.flatMap((first, index) => players.slice(index + 1).map((second) => [first, second]))
     : players.map((player) => [player]);
 
   return groups
     .filter((group) => requiredId == null || group.some((player) => String(player.id) === String(requiredId)))
+    .filter((group) => !requiredPosition || group.some((player) => player.position === requiredPosition))
     .map((group) => ({
       group,
       remaining: players.filter((player) => !group.includes(player)),
     }));
 }
 
-function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck, targets) {
+function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck, options) {
   const teamBefore = summarizeRoster(team.players, slots);
   const partnerBefore = summarizeRoster(partner.players, slots);
   if (!slots.length || teamBefore.filled !== slots.length || partnerBefore.filled !== slots.length) {
@@ -60,19 +61,20 @@ function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passe
   }
 
   const swaps = [];
-  const partnerPackages = tradePackages(partner.players, incomingSize, targets.receiveId);
-  const teamPackages = tradePackages(team.players, outgoingSize, targets.sendId);
+  const partnerPackages = tradePackages(partner.players, incomingSize, options.receiveId, options.receivePosition);
+  const teamPackages = tradePackages(team.players, outgoingSize, options.sendId);
+  const minimumGain = options.minimumGain ?? 0.01;
   for (const { group: outgoing, remaining: teamRemaining } of teamPackages) {
     for (const { group: incoming, remaining: partnerRemaining } of partnerPackages) {
       if (!passesPositionCheck(outgoing, incoming)) continue;
 
       const teamAfter = summarizeRoster([...teamRemaining, ...incoming], slots);
       const teamGain = starterGain(teamBefore, teamAfter, slots);
-      if (teamGain == null || teamGain <= 0) continue;
+      if (teamGain == null || teamGain < minimumGain) continue;
 
       const partnerAfter = summarizeRoster([...partnerRemaining, ...outgoing], slots);
       const partnerGain = starterGain(partnerBefore, partnerAfter, slots);
-      if (partnerGain == null || partnerGain <= 0) continue;
+      if (partnerGain == null || partnerGain < minimumGain) continue;
 
       swaps.push({ outgoing, incoming, teamGain, partnerGain });
     }

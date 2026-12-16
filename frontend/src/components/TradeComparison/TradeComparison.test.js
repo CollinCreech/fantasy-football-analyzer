@@ -105,6 +105,29 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
     expect(screen.getByText(/no recommendations match this search/i)).toBeInTheDocument();
+
+    await userEvent.selectOptions(format, "1:2");
+    await userEvent.selectOptions(receive, "22");
+    const position = screen.getByRole("combobox", { name: "Include position in return" });
+    await userEvent.selectOptions(position, "RB");
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    expect(screen.getByRole("button", {
+      name: "Preview trade sending Reserve Runner for Low-scoring Runner + Starting Receiver with Trade Partner",
+    })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /for Starting Receiver \+ Reserve Receiver/i })).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(format, "1:1");
+    await userEvent.selectOptions(receive, "");
+    await userEvent.selectOptions(position, "WR");
+    const minimum = screen.getByRole("combobox", { name: "Minimum gain per team" });
+    await userEvent.selectOptions(minimum, "5");
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    expect(screen.queryByRole("button", {
+      name: "Preview trade sending Reserve Runner for Starting Receiver with Trade Partner",
+    })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {
+      name: "Preview trade sending Reserve Runner for Other Reserve Receiver with Second Partner",
+    })).toBeInTheDocument();
   } finally {
     global.fetch = originalFetch;
   }
