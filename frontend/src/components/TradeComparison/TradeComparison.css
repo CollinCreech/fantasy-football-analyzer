@@ -76,7 +76,8 @@
 }
 
 .trade-partner select,
-.trade-finder button {
+.trade-finder button,
+.trade-share button {
   min-height: 44px;
   max-width: 100%;
   padding: 8px 14px;
@@ -87,7 +88,8 @@
   font: inherit;
 }
 
-.trade-finder button {
+.trade-finder button,
+.trade-share button {
   font-weight: 700;
   cursor: pointer;
 }
@@ -203,6 +205,31 @@
 
 .trade-workspace > .trade-partner {
   margin: 14px 0 18px;
+}
+
+.trade-share {
+  margin-top: 14px;
+}
+
+.trade-share-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.trade-share button:hover:enabled {
+  background: #edf6ee;
+}
+
+.trade-share textarea {
+  display: block;
+  width: min(100%, 600px);
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #b9ccc2;
+  border-radius: 9px;
+  font: inherit;
 }
 
 .trade-workspace > p {

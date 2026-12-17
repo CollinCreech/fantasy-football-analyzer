@@ -237,6 +237,38 @@ function TradeImpact({ team, afterPlayers, slots }) {
   );
 }
 
+function CopyTradeOffer({ offer }) {
+  const [status, setStatus] = useState("");
+
+  async function copyOffer() {
+    setStatus("copying");
+    try {
+      await navigator.clipboard.writeText(offer);
+      setStatus("copied");
+    } catch {
+      setStatus("manual");
+    }
+  }
+
+  return (
+    <div className="trade-share">
+      <div className="trade-share-action">
+        <button type="button" onClick={copyOffer} disabled={status === "copying"}>
+          Copy trade offer
+        </button>
+        <span role="status">
+          {status === "copied" && "Trade offer copied."}
+          {status === "manual" && "Copy the offer from the text box below."}
+        </span>
+      </div>
+      {status === "manual" && (
+        <textarea aria-label="Trade offer text" readOnly rows={5} value={offer}
+          onFocus={(event) => event.target.select()} />
+      )}
+    </div>
+  );
+}
+
 export default function TradeComparison({ teamId }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
@@ -273,6 +305,14 @@ export default function TradeComparison({ teamId }) {
 
   const canCompare = partner && outgoing.length > 0 && incoming.length > 0;
   const weeks = data.weeks;
+  const sentPlayers = team.players.filter((player) => outgoing.includes(player.id));
+  const receivedPlayers = partner?.players.filter((player) => incoming.includes(player.id)) ?? [];
+  const offer = canCompare ? [
+    "Would you be interested in this trade?",
+    "",
+    `${team.name} receives: ${receivedPlayers.map((player) => player.name).join(", ")}`,
+    `${partner.name} receives: ${sentPlayers.map((player) => player.name).join(", ")}`,
+  ].join("\n") : "";
 
   return (
     <section className="trade-comparison" aria-labelledby="trade-heading">
@@ -314,6 +354,7 @@ export default function TradeComparison({ teamId }) {
         {partner && !canCompare && <p>Select at least one player from each team.</p>}
         {canCompare && (
           <>
+            <CopyTradeOffer key={offer} offer={offer} />
             {weeks.length > 0 ? (
               <p>
                 Starter points use eligible players’ averages from{" "}
@@ -333,7 +374,7 @@ export default function TradeComparison({ teamId }) {
                 team={team}
                 afterPlayers={[
                   ...team.players.filter((player) => !outgoing.includes(player.id)),
-                  ...partner.players.filter((player) => incoming.includes(player.id)),
+                  ...receivedPlayers,
                 ]}
                 slots={data.slots}
               />
@@ -341,7 +382,7 @@ export default function TradeComparison({ teamId }) {
                 team={partner}
                 afterPlayers={[
                   ...partner.players.filter((player) => !incoming.includes(player.id)),
-                  ...team.players.filter((player) => outgoing.includes(player.id)),
+                  ...sentPlayers,
                 ]}
                 slots={data.slots}
               />

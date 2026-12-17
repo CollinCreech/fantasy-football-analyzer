@@ -8,6 +8,9 @@ function scorePlayer(id, name, position, slot, average) {
 
 test("finds and ranks deals across teams before choosing a partner", async () => {
   const originalFetch = global.fetch;
+  const originalClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  const writeText = jest.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
   global.fetch = jest.fn().mockResolvedValue({
     ok: true,
     json: async () => ({
@@ -84,7 +87,22 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     expect(screen.getByRole("checkbox", { name: /low-scoring receiver/i })).not.toBeChecked();
     expect(screen.getByText(/my team gains 1 roster player/i)).toBeInTheDocument();
 
+    const offer = [
+      "Would you be interested in this trade?",
+      "",
+      "My Team receives: Low-scoring Runner, Starting Receiver",
+      "Trade Partner receives: Reserve Runner",
+    ].join("\n");
+    const copy = screen.getByRole("button", { name: "Copy trade offer" });
+    await userEvent.click(copy);
+    expect(writeText).toHaveBeenCalledWith(offer);
+    expect(await screen.findByText("Trade offer copied.")).toBeInTheDocument();
+    writeText.mockRejectedValueOnce(new Error("Clipboard unavailable"));
+    await userEvent.click(copy);
+    expect(await screen.findByRole("textbox", { name: "Trade offer text" })).toHaveValue(offer);
+
     await userEvent.selectOptions(partner, "3");
+    expect(screen.queryByRole("textbox", { name: "Trade offer text" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", {
       name: "Preview trade sending Reserve Runner for Low-scoring Runner + Starting Receiver with Trade Partner",
     })).toBeInTheDocument();
@@ -130,5 +148,7 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     })).toBeInTheDocument();
   } finally {
     global.fetch = originalFetch;
+    if (originalClipboard) Object.defineProperty(navigator, "clipboard", originalClipboard);
+    else delete navigator.clipboard;
   }
 });
