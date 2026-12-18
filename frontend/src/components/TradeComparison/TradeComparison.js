@@ -31,6 +31,10 @@ function formatPoints(points) {
   return points == null ? "Unavailable" : points.toFixed(2);
 }
 
+function formatPointChange(points) {
+  return `${points > 0 ? "+" : ""}${formatPoints(points)}`;
+}
+
 function TradeFinder({ team, partners, slots, onPreview }) {
   const [result, setResult] = useState(null);
   const [format, setFormat] = useState("1:1");
@@ -198,22 +202,43 @@ function TradeImpact({ team, afterPlayers, slots }) {
           <p>
             <strong>Starter points</strong>{" "}
             {formatPoints(before.points)} → {formatPoints(after.points)}
-            {difference != null && ` (${difference > 0 ? "+" : ""}${formatPoints(difference)})`}
+            {difference != null && ` (${formatPointChange(difference)})`}
           </p>
           <p>Scored slots filled {before.filled}/{slots.length} → {after.filled}/{slots.length}</p>
           <table>
             <caption>Starting lineup</caption>
             <thead>
-              <tr><th scope="col">Slot</th><th scope="col">Before</th><th scope="col">After</th></tr>
+              <tr>
+                <th scope="col">Slot</th>
+                <th scope="col">Before</th>
+                <th scope="col">After</th>
+                <th scope="col" className="trade-slot-change">Point change</th>
+              </tr>
             </thead>
             <tbody>
-              {slots.map((slot, index) => (
-                <tr key={index}>
-                  <th scope="row">{slot.label}</th>
-                  <td>{before.lineup[index]?.name ?? "—"}</td>
-                  <td>{after.lineup[index]?.name ?? "—"}</td>
-                </tr>
-              ))}
+              {slots.map((slot, index) => {
+                const previous = before.lineup[index];
+                const next = after.lineup[index];
+                const change = previous && next
+                  ? Math.round((next.average - previous.average) * 100) / 100
+                  : null;
+                return (
+                  <tr key={index}>
+                    <th scope="row">{slot.label}</th>
+                    <td>
+                      {previous?.name ?? "—"}
+                      {previous && <small className="trade-slot-average">{formatPoints(previous.average)} pts</small>}
+                    </td>
+                    <td>
+                      {next?.name ?? "—"}
+                      {next && <small className="trade-slot-average">{formatPoints(next.average)} pts</small>}
+                    </td>
+                    <td className="trade-slot-change" data-gain={change > 0}>
+                      {change == null ? "—" : formatPointChange(change)}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </>
@@ -359,7 +384,7 @@ export default function TradeComparison({ teamId }) {
               <p>
                 Starter points use eligible players’ averages from{" "}
                 {weeks.length === 1 ? `Week ${weeks[0]}` : `Weeks ${weeks[0]}–${weeks[weeks.length - 1]}`}.
-                A dash marks a slot without an eligible player with recent scoring data.
+                A dash marks a missing starter score or a change that can’t be calculated.
               </p>
             ) : <p>Starter points are unavailable before the first completed week.</p>}
             {outgoing.length !== incoming.length && (

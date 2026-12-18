@@ -301,6 +301,21 @@
   border-bottom: 1px solid var(--trade-line);
 }
 
+.trade-slot-average {
+  display: block;
+  margin-top: 3px;
+  color: var(--trade-muted);
+}
+
+.trade-panel .trade-slot-change {
+  text-align: right;
+  font-weight: 700;
+}
+
+.trade-slot-change[data-gain="true"] {
+  color: var(--trade-green);
+}
+
 @media (max-width: 680px) {
   .trade-columns,
   .trade-results > ul {

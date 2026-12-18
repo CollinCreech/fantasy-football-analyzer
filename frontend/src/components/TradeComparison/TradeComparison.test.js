@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TradeComparison from "./TradeComparison";
 
@@ -58,6 +58,10 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     expect(screen.getByRole("checkbox", { name: /starting receiver/i })).toBeChecked();
     expect(screen.getByText("28.00 → 41.00 (+13.00)")).toBeInTheDocument();
     expect(screen.getByText("30.00 → 32.00 (+2.00)")).toBeInTheDocument();
+    const [myLineup, partnerLineup] = screen.getAllByRole("table", { name: "Starting lineup" });
+    expect(within(myLineup).getByRole("cell", { name: "+13.00" })).toBeInTheDocument();
+    expect(within(partnerLineup).getByRole("cell", { name: "-4.00" })).toBeInTheDocument();
+    expect(within(partnerLineup).getByRole("cell", { name: /Starting Receiver 21.00 pts/ })).toBeInTheDocument();
 
     const ranking = screen.getByRole("combobox", { name: "Rank by" });
     await userEvent.selectOptions(ranking, "both");
