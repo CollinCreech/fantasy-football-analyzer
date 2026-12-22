@@ -127,5 +127,14 @@ export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSi
       : 0;
     return smallerGainDifference || right.teamGain - left.teamGain || right.partnerGain - left.partnerGain;
   });
-  return { swaps: swaps.slice(0, 5), eligiblePartners };
+
+  const recommendations = [];
+  const includedPartners = new Set();
+  for (const swap of swaps) {
+    if (options.onePerPartner && includedPartners.has(swap.partner.id)) continue;
+    recommendations.push(swap);
+    includedPartners.add(swap.partner.id);
+    if (recommendations.length === 5) break;
+  }
+  return { swaps: recommendations, eligiblePartners };
 }

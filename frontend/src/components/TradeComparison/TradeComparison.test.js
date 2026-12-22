@@ -71,6 +71,19 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     );
     await userEvent.selectOptions(ranking, "mine");
 
+    const offersPerTeam = screen.getByRole("combobox", { name: "Offers per team" });
+    await userEvent.selectOptions(offersPerTeam, "one");
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    const distinctOffers = screen.getAllByRole("button", { name: /preview trade/i });
+    expect(distinctOffers).toHaveLength(2);
+    expect(distinctOffers[0]).toHaveAccessibleName(
+      "Preview trade sending Reserve Runner for Starting Receiver with Trade Partner",
+    );
+    expect(distinctOffers[1]).toHaveAccessibleName(
+      "Preview trade sending Reserve Runner for Other Starting Receiver with Second Partner",
+    );
+    await userEvent.selectOptions(offersPerTeam, "multiple");
+
     const format = screen.getByRole("combobox", { name: "Trade format" });
     await userEvent.selectOptions(format, "2:1");
     expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();

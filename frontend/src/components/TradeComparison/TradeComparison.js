@@ -43,6 +43,7 @@ function TradeFinder({ team, partners, slots, onPreview }) {
   const [receivePosition, setReceivePosition] = useState("");
   const [minimumGain, setMinimumGain] = useState("");
   const [rankBy, setRankBy] = useState("mine");
+  const [onePerPartner, setOnePerPartner] = useState(false);
   const [outgoingSize, incomingSize] = format.split(":").map(Number);
   const receivePositions = [...new Set(partners.flatMap(({ players }) =>
     players.map(({ position }) => position).filter(Boolean)
@@ -127,6 +128,16 @@ function TradeFinder({ team, partners, slots, onPreview }) {
               <option value="both">Strongest gain for both teams</option>
             </select>
           </label>
+          <label className="trade-partner">
+            Offers per team
+            <select value={onePerPartner ? "one" : "multiple"} onChange={(event) => {
+              setOnePerPartner(event.target.value === "one");
+              setResult(null);
+            }}>
+              <option value="multiple">Allow multiple offers</option>
+              <option value="one">One offer per team</option>
+            </select>
+          </label>
           <button type="button" onClick={() => {
             setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, {
               sendId: sendId || null,
@@ -134,6 +145,7 @@ function TradeFinder({ team, partners, slots, onPreview }) {
               receivePosition,
               minimumGain: minimumGain ? Number(minimumGain) : undefined,
               rankBy,
+              onePerPartner,
             }));
           }}>
             Find trades
