@@ -39,7 +39,7 @@ export function starterGain(before, after, slots) {
   return Math.round((after.points - before.points) * 100) / 100;
 }
 
-function tradePackages(players, size, requiredId, requiredPosition) {
+function tradePackages(players, size, { requiredId, requiredPosition, protectedId } = {}) {
   const groups = size === 2
     ? players.flatMap((first, index) => players.slice(index + 1).map((second) => [first, second]))
     : players.map((player) => [player]);
@@ -47,6 +47,7 @@ function tradePackages(players, size, requiredId, requiredPosition) {
   return groups
     .filter((group) => requiredId == null || group.some((player) => String(player.id) === String(requiredId)))
     .filter((group) => !requiredPosition || group.some((player) => player.position === requiredPosition))
+    .filter((group) => protectedId == null || group.every((player) => String(player.id) !== String(protectedId)))
     .map((group) => ({
       group,
       remaining: players.filter((player) => !group.includes(player)),
@@ -61,8 +62,14 @@ function findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passe
   }
 
   const swaps = [];
-  const partnerPackages = tradePackages(partner.players, incomingSize, options.receiveId, options.receivePosition);
-  const teamPackages = tradePackages(team.players, outgoingSize, options.sendId);
+  const partnerPackages = tradePackages(partner.players, incomingSize, {
+    requiredId: options.receiveId,
+    requiredPosition: options.receivePosition,
+  });
+  const teamPackages = tradePackages(team.players, outgoingSize, {
+    requiredId: options.sendId,
+    protectedId: options.keepId,
+  });
   const minimumGain = options.minimumGain ?? 0.01;
   for (const { group: outgoing, remaining: teamRemaining } of teamPackages) {
     for (const { group: incoming, remaining: partnerRemaining } of partnerPackages) {

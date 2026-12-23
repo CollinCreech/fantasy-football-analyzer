@@ -39,6 +39,7 @@ function TradeFinder({ team, partners, slots, onPreview }) {
   const [result, setResult] = useState(null);
   const [format, setFormat] = useState("1:1");
   const [sendId, setSendId] = useState("");
+  const [keepId, setKeepId] = useState("");
   const [receiveId, setReceiveId] = useState("");
   const [receivePosition, setReceivePosition] = useState("");
   const [minimumGain, setMinimumGain] = useState("");
@@ -74,7 +75,23 @@ function TradeFinder({ team, partners, slots, onPreview }) {
             }}>
               <option value="">Anyone on my roster</option>
               {team.players.map((player) => (
-                <option key={player.id} value={player.id}>{player.name} · {player.position}</option>
+                <option key={player.id} value={player.id} disabled={String(player.id) === keepId}>
+                  {player.name} · {player.position}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="trade-partner">
+            Keep player
+            <select value={keepId} onChange={(event) => {
+              setKeepId(event.target.value);
+              setResult(null);
+            }}>
+              <option value="">No protected player</option>
+              {team.players.map((player) => (
+                <option key={player.id} value={player.id} disabled={String(player.id) === sendId}>
+                  {player.name} · {player.position}
+                </option>
               ))}
             </select>
           </label>
@@ -141,6 +158,7 @@ function TradeFinder({ team, partners, slots, onPreview }) {
           <button type="button" onClick={() => {
             setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, {
               sendId: sendId || null,
+              keepId: keepId || null,
               receiveId: receiveId || null,
               receivePosition,
               minimumGain: minimumGain ? Number(minimumGain) : undefined,

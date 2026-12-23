@@ -84,6 +84,17 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     );
     await userEvent.selectOptions(offersPerTeam, "multiple");
 
+    const keep = screen.getByRole("combobox", { name: "Keep player" });
+    await userEvent.selectOptions(keep, "12");
+    const sendFilter = screen.getByRole("combobox", { name: "Send player" });
+    expect(within(sendFilter).getByRole("option", { name: /Reserve Runner/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    expect(screen.queryByRole("button", { name: /preview trade sending Reserve Runner/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", {
+      name: "Preview trade sending Starting Runner for Starting Receiver with Trade Partner",
+    })).toBeInTheDocument();
+    await userEvent.selectOptions(keep, "");
+
     const format = screen.getByRole("combobox", { name: "Trade format" });
     await userEvent.selectOptions(format, "2:1");
     expect(screen.queryByRole("button", { name: /preview trade/i })).not.toBeInTheDocument();
