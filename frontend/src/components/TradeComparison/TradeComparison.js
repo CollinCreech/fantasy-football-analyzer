@@ -218,11 +218,14 @@ function TradeFinder({ team, partners, slots, onPreview }) {
   );
 }
 
-function TradeImpact({ team, afterPlayers, slots }) {
+function TradeImpact({ team, afterPlayers, slots, onlyChangedSlots }) {
   const before = summarizeRoster(team.players, slots);
   const after = summarizeRoster(afterPlayers, slots);
   const difference = starterGain(before, after, slots);
   const positions = [...new Set([...before.depth.keys(), ...after.depth.keys()])].sort();
+  const visibleSlots = [...slots.entries()].filter(([index]) =>
+    !onlyChangedSlots || before.lineup[index]?.id !== after.lineup[index]?.id
+  );
 
   return (
     <section className="trade-panel">
@@ -235,7 +238,7 @@ function TradeImpact({ team, afterPlayers, slots }) {
             {difference != null && ` (${formatPointChange(difference)})`}
           </p>
           <p>Scored slots filled {before.filled}/{slots.length} → {after.filled}/{slots.length}</p>
-          <table>
+          {visibleSlots.length > 0 ? <table>
             <caption>Starting lineup</caption>
             <thead>
               <tr>
@@ -246,7 +249,7 @@ function TradeImpact({ team, afterPlayers, slots }) {
               </tr>
             </thead>
             <tbody>
-              {slots.map((slot, index) => {
+              {visibleSlots.map(([index, slot]) => {
                 const previous = before.lineup[index];
                 const next = after.lineup[index];
                 const change = previous && next
@@ -270,7 +273,7 @@ function TradeImpact({ team, afterPlayers, slots }) {
                 );
               })}
             </tbody>
-          </table>
+          </table> : <p>No starting slots change.</p>}
         </>
       ) : <p>Starting slot settings unavailable.</p>}
       <table>
@@ -330,6 +333,7 @@ export default function TradeComparison({ teamId }) {
   const [partnerId, setPartnerId] = useState("");
   const [outgoing, setOutgoing] = useState([]);
   const [incoming, setIncoming] = useState([]);
+  const [onlyChangedSlots, setOnlyChangedSlots] = useState(false);
   const comparisonHeading = useRef(null);
 
   useEffect(() => {
@@ -424,6 +428,13 @@ export default function TradeComparison({ teamId }) {
                 {Math.abs(incoming.length - outgoing.length) === 1 ? "player" : "players"} and may need to free up space.
               </p>
             )}
+            {data.slots.length > 0 && (
+              <label className="trade-lineup-filter">
+                <input type="checkbox" checked={onlyChangedSlots}
+                  onChange={(event) => setOnlyChangedSlots(event.target.checked)} />
+                Show only changed slots
+              </label>
+            )}
             <div className="trade-columns">
               <TradeImpact
                 team={team}
@@ -432,6 +443,7 @@ export default function TradeComparison({ teamId }) {
                   ...receivedPlayers,
                 ]}
                 slots={data.slots}
+                onlyChangedSlots={onlyChangedSlots}
               />
               <TradeImpact
                 team={partner}
@@ -440,6 +452,7 @@ export default function TradeComparison({ teamId }) {
                   ...sentPlayers,
                 ]}
                 slots={data.slots}
+                onlyChangedSlots={onlyChangedSlots}
               />
             </div>
           </>

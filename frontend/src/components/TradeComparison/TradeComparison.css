@@ -211,6 +211,21 @@
   margin-top: 14px;
 }
 
+.trade-lineup-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin-bottom: 8px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.trade-lineup-filter input {
+  accent-color: var(--trade-green);
+}
+
 .trade-share-action {
   display: flex;
   flex-wrap: wrap;

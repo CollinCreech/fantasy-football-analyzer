@@ -62,6 +62,13 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     expect(within(myLineup).getByRole("cell", { name: "+13.00" })).toBeInTheDocument();
     expect(within(partnerLineup).getByRole("cell", { name: "-4.00" })).toBeInTheDocument();
     expect(within(partnerLineup).getByRole("cell", { name: /Starting Receiver 21.00 pts/ })).toBeInTheDocument();
+    const changedSlots = screen.getByRole("checkbox", { name: "Show only changed slots" });
+    await userEvent.click(changedSlots);
+    expect(within(myLineup).queryByRole("rowheader", { name: "RB" })).not.toBeInTheDocument();
+    expect(within(myLineup).getByRole("rowheader", { name: "WR" })).toBeInTheDocument();
+    expect(within(partnerLineup).getByRole("rowheader", { name: "RB" })).toBeInTheDocument();
+    await userEvent.click(changedSlots);
+    expect(within(myLineup).getByRole("rowheader", { name: "RB" })).toBeInTheDocument();
 
     const ranking = screen.getByRole("combobox", { name: "Rank by" });
     await userEvent.selectOptions(ranking, "both");
