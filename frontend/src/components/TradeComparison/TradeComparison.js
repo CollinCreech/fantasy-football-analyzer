@@ -37,6 +37,7 @@ function formatPointChange(points) {
 
 function TradeFinder({ team, partners, slots, onPreview }) {
   const [result, setResult] = useState(null);
+  const [searchTeamId, setSearchTeamId] = useState("");
   const [format, setFormat] = useState("1:1");
   const [sendId, setSendId] = useState("");
   const [keepId, setKeepId] = useState("");
@@ -45,6 +46,8 @@ function TradeFinder({ team, partners, slots, onPreview }) {
   const [minimumGain, setMinimumGain] = useState("");
   const [rankBy, setRankBy] = useState("mine");
   const [onePerPartner, setOnePerPartner] = useState(false);
+  const searchTeam = partners.find((partner) => String(partner.id) === searchTeamId);
+  const searchTeams = searchTeam ? [searchTeam] : partners;
   const [outgoingSize, incomingSize] = format.split(":").map(Number);
   const receivePositions = [...new Set(partners.flatMap(({ players }) =>
     players.map(({ position }) => position).filter(Boolean)
@@ -56,6 +59,23 @@ function TradeFinder({ team, partners, slots, onPreview }) {
         <h3 id="trade-finder-heading">Trade finder</h3>
         <p>Search the league for up to five trades that improve both teams’ recent starter averages.</p>
         <div className="trade-controls">
+          <label className="trade-partner">
+            Search teams
+            <select value={searchTeamId} onChange={(event) => {
+              const nextId = event.target.value;
+              const nextTeam = partners.find((partner) => String(partner.id) === nextId);
+              if (nextTeam && !nextTeam.players.some((player) => String(player.id) === receiveId)) {
+                setReceiveId("");
+              }
+              setSearchTeamId(nextId);
+              setResult(null);
+            }}>
+              <option value="">All other teams</option>
+              {partners.map((partner) => (
+                <option key={partner.id} value={partner.id}>{partner.name}</option>
+              ))}
+            </select>
+          </label>
           <label className="trade-partner">
             Trade format
             <select value={format} onChange={(event) => {
@@ -101,8 +121,8 @@ function TradeFinder({ team, partners, slots, onPreview }) {
               setReceiveId(event.target.value);
               setResult(null);
             }}>
-              <option value="">Anyone in the league</option>
-              {partners.map((partner) => (
+              <option value="">{searchTeam ? "Anyone on this team" : "Anyone in the league"}</option>
+              {searchTeams.map((partner) => (
                 <optgroup key={partner.id} label={partner.name}>
                   {partner.players.map((player) => (
                     <option key={player.id} value={player.id}>{player.name} · {player.position}</option>
@@ -157,6 +177,7 @@ function TradeFinder({ team, partners, slots, onPreview }) {
           </label>
           <button type="button" onClick={() => {
             setResult(findLeagueTrades(team, partners, slots, outgoingSize, incomingSize, {
+              partnerId: searchTeam?.id,
               sendId: sendId || null,
               keepId: keepId || null,
               receiveId: receiveId || null,
@@ -173,13 +194,17 @@ function TradeFinder({ team, partners, slots, onPreview }) {
       </div>
       <div className="trade-results" aria-live="polite">
         {result?.eligiblePartners === 0 && (
-          <p>A search needs complete scored starting lineups for your team and at least one other team.</p>
+          <p>{searchTeam
+            ? `Your team and ${searchTeam.name} both need complete scored starting lineups.`
+            : "A search needs complete scored starting lineups for your team and at least one other team."}</p>
         )}
         {result?.eligiblePartners > 0 && result.swaps.length === 0 && (
           <p>No recommendations match this search. Offers must improve both lineups and pass any applicable position checks.</p>
         )}
         {result?.eligiblePartners > 0 && (
-          <p>Searched {result.eligiblePartners} of {partners.length} other teams using complete scored lineups.</p>
+          <p>{searchTeam
+            ? `Searched ${searchTeam.name} using complete scored lineups.`
+            : `Searched ${result.eligiblePartners} of ${partners.length} other teams using complete scored lineups.`}</p>
         )}
         {result?.swaps.length > 0 && (
           <ul>

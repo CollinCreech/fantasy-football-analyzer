@@ -91,6 +91,17 @@ test("finds and ranks deals across teams before choosing a partner", async () =>
     );
     await userEvent.selectOptions(offersPerTeam, "multiple");
 
+    const searchTeams = screen.getByRole("combobox", { name: "Search teams" });
+    const receiveFilter = screen.getByRole("combobox", { name: "Receive player" });
+    await userEvent.selectOptions(receiveFilter, "22");
+    await userEvent.selectOptions(searchTeams, "4");
+    expect(receiveFilter).toHaveValue("");
+    await userEvent.click(screen.getByRole("button", { name: "Find trades" }));
+    const scopedOffers = screen.getAllByRole("button", { name: /preview trade/i });
+    scopedOffers.forEach((offer) => expect(offer).toHaveAccessibleName(/with Second Partner$/));
+    expect(screen.getByText("Searched Second Partner using complete scored lineups.")).toBeInTheDocument();
+    await userEvent.selectOptions(searchTeams, "");
+
     const keep = screen.getByRole("combobox", { name: "Keep player" });
     await userEvent.selectOptions(keep, "12");
     const sendFilter = screen.getByRole("combobox", { name: "Send player" });

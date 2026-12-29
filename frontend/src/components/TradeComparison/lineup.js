@@ -122,6 +122,7 @@ export function findLeagueTrades(team, partners, slots, outgoingSize, incomingSi
   const passesPositionCheck = oneQbTradeCheck([team, ...partners], slots, outgoingSize, incomingSize);
   let eligiblePartners = 0;
   for (const partner of partners) {
+    if (options.partnerId != null && String(partner.id) !== String(options.partnerId)) continue;
     const result = findMutualSwaps(team, partner, slots, outgoingSize, incomingSize, passesPositionCheck, options);
     if (!result.hasCompleteLineups) continue;
     eligiblePartners++;
